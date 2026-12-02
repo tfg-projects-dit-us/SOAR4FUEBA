@@ -55,7 +55,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import io.restassured.RestAssured;
 import static io.restassured.RestAssured.given;
 import io.restassured.http.ContentType;
-import us.dit.ueba.soar.services.LogsService;
+import us.dit.ueba.soar.services.wih.LogsService;
 import us.dit.ueba.soar.utils.KieTestUtils;
 import us.dit.ueba.soar.utils.OcsfTestData;
 

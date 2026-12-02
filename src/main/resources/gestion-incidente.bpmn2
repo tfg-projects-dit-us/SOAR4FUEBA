@@ -6,7 +6,7 @@
   <itemDefinition id="_AjustarLogs_InMessageType" structureRef="" />
   <message id="_3DFA9E6F-F7BC-4F60-A1F8-30802F9E4908" itemRef="incidenciaType" name="detectionfinding" />
   <message id="_AjustarLogs_InMessage" itemRef="_AjustarLogs_InMessageType" />
-  <interface id="_LogsService_ServiceInterface" name="us.dit.ueba.soar.services.LogsService" implementationRef="us.dit.ueba.soar.services.LogsService">
+  <interface id="_E34E3FB1-C571-4345-910B-078734969EDF" name="us.dit.ueba.soar.services.wih.LogsService">
     <operation id="_LogsService_ajustarLogs_ServiceOperation" name="ajustarLogs" implementationRef="ajustarLogs">
       <inMessageRef>_AjustarLogs_InMessage</inMessageRef>
     </operation>
@@ -114,7 +114,7 @@
         <targetRef>_FCA21C7E-7B84-492A-AB09-517FABBCC088</targetRef>
       </dataInputAssociation>
     </serviceTask>
-    <serviceTask id="_A6E9756B-C2B8-4EE4-A323-63446689071F" name="Ajustar logs" implementation="Java" operationRef="_LogsService_ajustarLogs_ServiceOperation" drools:serviceimplementation="Java" drools:serviceinterface="us.dit.ueba.soar.services.LogsService" drools:serviceoperation="ajustarLogs">
+    <serviceTask id="_A6E9756B-C2B8-4EE4-A323-63446689071F" name="Ajustar logs" implementation="Java" operationRef="_LogsService_ajustarLogs_ServiceOperation" drools:serviceimplementation="Java" drools:serviceinterface="us.dit.ueba.soar.services.wih.LogsService" drools:serviceoperation="ajustarLogs">
       <extensionElements>
         <drools:onEntry-script scriptFormat="http://www.java.com/java">
           <drools:script>kcontext.setVariable(&quot;level&quot;,&quot;uno&quot;);</drools:script>
