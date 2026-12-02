@@ -219,14 +219,20 @@ Puede usar alguna herramienta para la visualización de OpenAPI de forma más se
 
 Se pueden crear clientes para interaccionar con el servicio usando esta definición OpenAPI
 
-## Estado actual (27/11/2026)
+## Estado actual (2/12/2026)
 Actualmente el proyecto presenta el adamiaje para desarrollar los procesos de interés y que estos reaccionen a eventos cloud que porten mensajes ocsf, pudiendo luego convertirlos a pojos fácilmente manejables.
 
 Se ha creado un proceso demo, mostrado en la figura, que se instancia al recibir un tipo de mensaje ocsf específico (en este caso un DetectionFinding).
 
 ![Proceso demo gestion-incidente](resources/procesodemo.png)
 
-El servicio LogsService simplemente valida el mensaje, lo convierte al pojo del mismo y muestra algunos campos.
+El proceso recibe el mensaje como el POJO Detection Finding. LogsService simplemente valida el mensaje y muestra algunos campos.
 
 Una sencilla interfaz gráfica permite ejecutar las tareas humanas que se generan durante el proceso.
+
+## Pendiente
+
+SOAR debe persistir el estado de cada finding y gestionar su ciclo de vida.
+Debe escalar los detection_finding a incident_finding cuando sea necesario, gestionando su ciclo de vida.
+Actualmente un evento no válido deja la instancia colgada. No pasa a estado de error: queda activa y detenida en "Ajustar logs" para siempre, sin crear la tarea del SOC. Para que termine de forma ordenada habría que añadir en el BPMN un evento de error de borde en "Ajustar logs" que capture la excepción y lleve a un fin alternativo. 
 

@@ -92,10 +92,9 @@ class ConsolaSocTest {
 
     @Test
     void elAnalistaConsultaReclamaEjecutaYCierraLaTarea() throws Exception {
-        // El título único identifica la tarea; la incidencia es el evento OCSF completo
+        // El título único identifica la tarea; la incidencia es el evento OCSF completo, que la API devuelve como objeto JSON
         String titulo = "Movimiento lateral desde el equipo de contabilidad " + UUID.randomUUID();
-        String incidencia = OcsfTestData.detectionFinding(titulo);
-        kafka.send(TOPIC, OcsfTestData.cloudEvent("detectionfinding", incidencia)).get();
+        kafka.send(TOPIC, OcsfTestData.cloudEvent("detectionfinding", OcsfTestData.detectionFinding(titulo))).get();
         String id = esperarTareaPendiente(titulo);
 
         // Consultar: datos de la tarea, incidencia, contexto del proceso y formulario de salida
@@ -106,10 +105,11 @@ class ConsolaSocTest {
                 .body("tarea.terminada", is(false))
                 .body("tarea.propietario", nullValue())
                 .body("tarea.grupos", contains("soc"))
-                .body("tarea.entradas.incidencia", is(incidencia))
+                .body("tarea.entradas.incidencia.finding_info.title", is(titulo))
                 .body("tarea.entradas", not(org.hamcrest.Matchers.hasKey("GroupId")))
                 .body("procesoActivo", is(true))
-                .body("datosProceso.incidencia", is(incidencia))
+                .body("datosProceso.incidencia.finding_info.title", is(titulo))
+                .body("datosProceso.incidencia.class_uid", is(2004))
                 .body("formulario.nombre", contains("resuelta"))
                 .body("formulario.tipo", contains("boolean"))
                 .body("transiciones", hasItem("claim"));
@@ -137,7 +137,7 @@ class ConsolaSocTest {
                 .body("tarea.terminada", is(true))
                 .body("tarea.estado", is("Completed"))
                 .body("tarea.salidas.resuelta", is(true))
-                .body("tarea.entradas.incidencia", is(incidencia))
+                .body("tarea.entradas.incidencia.finding_info.title", is(titulo))
                 .body("procesoActivo", is(false))
                 .body("transiciones", org.hamcrest.Matchers.empty());
 
@@ -158,12 +158,12 @@ class ConsolaSocTest {
         return given().auth().preemptive().basic("analista", "analista");
     }
 
-    /** Espera a que el analista vea una tarea pendiente cuya incidencia contenga el título y devuelve su id. */
+    /** Espera a que el analista vea una tarea pendiente cuya incidencia tenga el título indicado y devuelve su id. */
     private String esperarTareaPendiente(String titulo) throws InterruptedException {
         Instant limite = Instant.now().plus(ESPERA);
         while (Instant.now().isBefore(limite)) {
             List<String> ids = analista().get("/soc/api/tareas").then().statusCode(200).extract()
-                    .jsonPath().getList("findAll { it.entradas.incidencia?.contains('%s') }.id".formatted(titulo));
+                    .jsonPath().getList("findAll { it.entradas.incidencia?.finding_info?.title == '%s' }.id".formatted(titulo));
             if (!ids.isEmpty()) {
                 return ids.get(0);
             }

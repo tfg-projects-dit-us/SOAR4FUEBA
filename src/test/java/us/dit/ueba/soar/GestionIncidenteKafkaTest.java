@@ -41,6 +41,9 @@ import org.kie.kogito.process.WorkItem;
 import org.kie.kogito.usertask.UserTaskService;
 import org.kie.kogito.usertask.impl.lifecycle.DefaultUserTaskLifeCycle;
 import org.kie.kogito.usertask.view.UserTaskView;
+import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.after;
 import static org.mockito.Mockito.timeout;
 import static org.mockito.Mockito.verify;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -52,9 +55,15 @@ import org.springframework.kafka.test.context.EmbeddedKafka;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.JsonNodeFactory;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+
 import io.restassured.RestAssured;
 import static io.restassured.RestAssured.given;
 import io.restassured.http.ContentType;
+import us.dit.ueba.soar.ocsf.DetectionFinding;
+import us.dit.ueba.soar.services.ocsf.OcsfValidationException;
 import us.dit.ueba.soar.services.wih.LogsService;
 import us.dit.ueba.soar.utils.KieTestUtils;
 import us.dit.ueba.soar.utils.OcsfTestData;
@@ -66,7 +75,7 @@ import us.dit.ueba.soar.utils.OcsfTestData;
  * un sistema externo y comprueba que:
  * <ol>
  * <li>se arranca una instancia del proceso con la incidencia recibida;</li>
- * <li>se ejecuta la tarea de servicio "Ajustar logs" ({@link LogsService#ajustarLogs(String)});</li>
+ * <li>se ejecuta la tarea de servicio "Ajustar logs" ({@link LogsService#ajustarLogs(String, DetectionFinding)});</li>
  * <li>el proceso queda esperando en la tarea de usuario "Revisar-incidencia".</li>
  * </ol>
  */
@@ -112,16 +121,16 @@ class GestionIncidenteKafkaTest {
 
     @Test
     void unMensajeKafkaArrancaElProcesoDeGestionDeIncidente() throws Exception {
-        String incidencia = OcsfTestData.detectionFinding("Acceso sospechoso al servidor de nóminas " + UUID.randomUUID());
+        String titulo = "Acceso sospechoso al servidor de nóminas " + UUID.randomUUID();
 
-        kafka.send(TOPIC, cloudEvent("detectionfinding", incidencia)).get();
+        kafka.send(TOPIC, cloudEvent("detectionfinding", OcsfTestData.detectionFinding(titulo))).get();
 
         // La tarea de servicio "Ajustar logs" recibe la incidencia del mensaje y el nivel
         // que fija su script de entrada (level = "uno")
-        verify(logsService, timeout(ESPERA.toMillis())).ajustarLogs("uno", incidencia);
+        verify(logsService, timeout(ESPERA.toMillis())).ajustarLogs(eq("uno"), conTitulo(titulo));
 
         // La instancia queda activa, esperando en la tarea de usuario "Revisar-incidencia"
-        ProcessInstance<? extends Model> instancia = esperarInstancia(incidencia);
+        ProcessInstance<? extends Model> instancia = esperarInstancia(titulo);
         assertEquals(ProcessInstance.STATE_ACTIVE, instancia.status());
         // Las tareas de usuario se identifican por su TaskName ("RevisarIncidencia"), no por el nombre del nodo
         List<String> tareas = instancia.workItems().stream().map(WorkItem::getName).toList();
@@ -141,9 +150,9 @@ class GestionIncidenteKafkaTest {
      */
     @Test
     void laRevisionDeLaIncidenciaSeRepiteHastaQueSeResuelve() throws Exception {
-        String incidencia = OcsfTestData.detectionFinding("Escalada de privilegios en el controlador de dominio " + UUID.randomUUID());
-        kafka.send(TOPIC, cloudEvent("detectionfinding", incidencia)).get();
-        String idInstancia = esperarInstancia(incidencia).id();
+        String titulo = "Escalada de privilegios en el controlador de dominio " + UUID.randomUUID();
+        kafka.send(TOPIC, cloudEvent("detectionfinding", OcsfTestData.detectionFinding(titulo))).get();
+        String idInstancia = esperarInstancia(titulo).id();
 
         // 1. Se crea la tarea humana, activa y sin propietario todavía
         UserTaskView tarea = esperarTareaActiva(idInstancia);
@@ -184,7 +193,7 @@ class GestionIncidenteKafkaTest {
         userTasks.transition(segunda.getId(), DefaultUserTaskLifeCycle.COMPLETE, Map.of("resuelta", true), ANALISTA);
 
         // "Ajustar logs" al principio y "Reajustar Logs" al final, ambas con level = "uno"
-        verify(logsService, timeout(ESPERA.toMillis()).times(2)).ajustarLogs("uno", incidencia);
+        verify(logsService, timeout(ESPERA.toMillis()).times(2)).ajustarLogs(eq("uno"), conTitulo(titulo));
         // Las instancias terminadas desaparecen del almacén en memoria
         assertTrue(proceso.instances().findById(idInstancia).isEmpty(), "el proceso debería haber terminado");
         assertTrue(tareasActivas(idInstancia).isEmpty(), "no deben quedar tareas pendientes");
@@ -197,9 +206,9 @@ class GestionIncidenteKafkaTest {
     @Test
     void laTareaHumanaSeGestionaPorRestConElUsuarioAutenticado() throws Exception {
         RestAssured.port = puerto;
-        String incidencia = OcsfTestData.detectionFinding("Exfiltración de datos por DNS " + UUID.randomUUID());
-        kafka.send(TOPIC, cloudEvent("detectionfinding", incidencia)).get();
-        String idInstancia = esperarInstancia(incidencia).id();
+        String titulo = "Exfiltración de datos por DNS " + UUID.randomUUID();
+        kafka.send(TOPIC, cloudEvent("detectionfinding", OcsfTestData.detectionFinding(titulo))).get();
+        String idInstancia = esperarInstancia(titulo).id();
         String idTarea = esperarTareaActiva(idInstancia).getId();
 
         // Sin credenciales, o con credenciales incorrectas, no hay acceso
@@ -232,30 +241,79 @@ class GestionIncidenteKafkaTest {
                 .body("status.name", is("Completed"))
                 .body("outputs.resuelta", is(true));
 
-        verify(logsService, timeout(ESPERA.toMillis()).times(2)).ajustarLogs("uno", incidencia);
+        verify(logsService, timeout(ESPERA.toMillis()).times(2)).ajustarLogs(eq("uno"), conTitulo(titulo));
         assertTrue(proceso.instances().findById(idInstancia).isEmpty(), "el proceso debería haber terminado");
     }
 
     /**
-     * CloudEvent (formato JSON estructurado) como el que espera Kogito. El {@code type} es el nombre del
-     * mensaje BPMN y {@code data} es el contenido que se asigna a la variable del proceso.
+     * Un evento que no cumple el esquema OCSF (le falta {@code metadata}, obligatorio en Detection Finding) arranca
+     * el proceso, porque Kogito lo convierte en {@link DetectionFinding} sin validarlo, pero "Ajustar logs" lo
+     * rechaza con {@link OcsfValidationException}: la instancia se detiene sin llegar a la tarea de revisión y el
+     * mensaje no se reintenta ({@link KafkaErrorConfig}).
      */
-    private static String cloudEvent(String tipo, String datos) {
+    @Test
+    void unEventoOcsfNoValidoSeRechazaEnAjustarLogs() throws Exception {
+        String titulo = "Evento sin metadata " + UUID.randomUUID();
+        ObjectNode evento = OcsfTestData.detectionFinding(titulo);
+        evento.remove("metadata");
+        kafka.send(TOPIC, cloudEvent("detectionfinding", evento)).get();
+
+        // Se intenta una sola vez: sin KafkaErrorConfig, Spring Kafka lo reintentaría 10 veces
+        verify(logsService, timeout(ESPERA.toMillis())).ajustarLogs(eq("uno"), conTitulo(titulo));
+        verify(logsService, after(2000).times(1)).ajustarLogs(eq("uno"), conTitulo(titulo));
+
+        List<? extends ProcessInstance<? extends Model>> instancias = proceso.instances().stream()
+                .filter(pi -> titulo.equals(OcsfTestData.titulo(pi.variables().toMap().get("incidencia"))))
+                .toList();
+        assertEquals(1, instancias.size(), "una sola instancia para el evento no válido");
+        // La instancia se queda detenida en "Ajustar logs" (el BPMN no tiene un evento de error que capture la
+        // excepción): no avanza ni llega a crear la tarea de revisión del SOC
+        ProcessInstance<? extends Model> instancia = instancias.get(0);
+        assertEquals(List.of("Ajustar logs"), instancia.workItems().stream().map(WorkItem::getName).toList());
+        assertTrue(tareasActivas(instancia.id()).isEmpty(), "no debe crearse la tarea de revisión");
+    }
+
+    /**
+     * Con {@code data} como texto JSON escapado, en lugar de como objeto, Kogito no puede convertirlo en
+     * {@link DetectionFinding}: no se arranca el proceso.
+     */
+    @Test
+    void unCloudEventConDataComoTextoNoArrancaElProceso() throws Exception {
+        String titulo = "Evento con data escapado " + UUID.randomUUID();
+        JsonNode comoTexto = JsonNodeFactory.instance.textNode(OcsfTestData.detectionFinding(titulo).toString());
+        kafka.send(TOPIC, cloudEvent("detectionfinding", comoTexto)).get();
+
+        verify(logsService, after(3000).never()).ajustarLogs(eq("uno"), conTitulo(titulo));
+        assertTrue(proceso.instances().stream()
+                .noneMatch(pi -> titulo.equals(OcsfTestData.titulo(pi.variables().toMap().get("incidencia")))));
+    }
+
+    /**
+     * CloudEvent (formato JSON estructurado) como el que espera Kogito. El {@code type} es el nombre del
+     * mensaje BPMN y {@code data} es el evento OCSF, que se asigna a la variable del proceso.
+     */
+    private static String cloudEvent(String tipo, JsonNode datos) {
         return OcsfTestData.cloudEvent(tipo, datos);
     }
 
-    private ProcessInstance<? extends Model> esperarInstancia(String incidencia) throws InterruptedException {
+    /** Argumento de Mockito: un {@link DetectionFinding} con el título indicado. */
+    private static DetectionFinding conTitulo(String titulo) {
+        return argThat(df -> df != null && titulo.equals(OcsfTestData.titulo(df)));
+    }
+
+    /** Espera a que exista la instancia del proceso creada por la incidencia con el título indicado. */
+    private ProcessInstance<? extends Model> esperarInstancia(String titulo) throws InterruptedException {
         Instant limite = Instant.now().plus(ESPERA);
         while (Instant.now().isBefore(limite)) {
             Optional<? extends ProcessInstance<? extends Model>> encontrada = proceso.instances().stream()
-                    .filter(pi -> incidencia.equals(pi.variables().toMap().get("incidencia")))
+                    .filter(pi -> titulo.equals(OcsfTestData.titulo(pi.variables().toMap().get("incidencia"))))
                     .findFirst();
             if (encontrada.isPresent()) {
                 return encontrada.get();
             }
             Thread.sleep(200);
         }
-        throw new AssertionError("No se ha creado ninguna instancia del proceso para la incidencia: " + incidencia);
+        throw new AssertionError("No se ha creado ninguna instancia del proceso para la incidencia: " + titulo);
     }
 
     /** Tareas de usuario activas (no terminadas) de una instancia de proceso, vistas por {@link #ANALISTA}. */

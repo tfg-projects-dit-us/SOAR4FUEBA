@@ -215,12 +215,20 @@
         el('div', { class: 'tarea-pie' }, pie.map((p) => el('span', {}, p))));
     }
 
-    /** Texto breve para la lista: la incidencia si la hay, si no la primera entrada. */
+    /**
+     * Texto breve para la lista: la incidencia si la hay, si no la primera entrada. Si es un evento OCSF se
+     * muestra su título (finding_info.title) o su mensaje en lugar del JSON completo.
+     */
     function resumen(t) {
         const entradas = t.entradas || {};
         const valor = entradas.incidencia ?? Object.values(entradas)[0];
         if (valor === undefined || valor === null) return `Proceso ${t.procesoId || '—'}`;
-        return typeof valor === 'string' ? valor : JSON.stringify(valor);
+        if (typeof valor === 'string') return valor;
+        const titulo = valor.finding_info?.title ?? valor.message;
+        if (typeof titulo === 'string') {
+            return valor.class_name ? `${valor.class_name}: ${titulo}` : titulo;
+        }
+        return JSON.stringify(valor);
     }
 
     function etiquetaEstado(nombre) {

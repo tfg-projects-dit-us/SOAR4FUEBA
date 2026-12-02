@@ -15,14 +15,21 @@ import us.dit.ueba.soar.ocsf.Evidences;
 import us.dit.ueba.soar.ocsf.FindingInfo;
 import us.dit.ueba.soar.ocsf.User;
 import us.dit.ueba.soar.services.ocsf.OcsfMessageValidator;
+import us.dit.ueba.soar.services.ocsf.OcsfValidationException;
+import us.dit.ueba.soar.services.ocsf.OcsfValidationResult;
 
 /**
- * Implementación de la tarea de servicio "Ajustar logs" del proceso gestion-incidente.
- * Por ahora solo registra la incidencia; aquí irá la lógica real (p.ej. comando OpenC2).
+ * Implementación de la tarea de servicio "Ajustar logs" del proceso
+ * gestion-incidente.
+ * Por ahora solo registra la incidencia; aquí irá la lógica real (p.ej. comando
+ * OpenC2).
  * <p>
- * <b>Inyección por campo, no por constructor:</b> Kogito genera para cada tarea de servicio un handler que, además
- * del constructor que usa Spring (recibe este bean ya inyectado), tiene otro que hace {@code new LogsService()}.
- * Ese segundo constructor no se usa con Spring, pero tiene que compilar, así que esta clase necesita un constructor
+ * <b>Inyección por campo, no por constructor:</b> Kogito genera para cada tarea
+ * de servicio un handler que, además
+ * del constructor que usa Spring (recibe este bean ya inyectado), tiene otro
+ * que hace {@code new LogsService()}.
+ * Ese segundo constructor no se usa con Spring, pero tiene que compilar, así
+ * que esta clase necesita un constructor
  * sin argumentos.
  */
 @Component
@@ -33,16 +40,40 @@ public class LogsService {
     @Autowired
     private OcsfMessageValidator validator;
 
-    public void ajustarLogs(String level, String incidencia) {
-        LOG.info("Ajustando logs para el nivel: {}. TODO implementar la llamada al productor de comandos openC2", level);
-        // Variable local: el bean es único y lo comparten todas las instancias del proceso
-        DetectionFinding detectionFinding = validator.readValid(incidencia, DetectionFinding.class);
-        logDetectionFinding(detectionFinding);
+    /**
+     * Ajusta los logs según la incidencia recibida.
+     * <p>
+     * Kogito construye el {@link DetectionFinding} directamente a partir del campo {@code data} del CloudEvent,
+     * sin comprobar el esquema OCSF, así que aquí se valida antes de usarlo.
+     *
+     * @throws OcsfValidationException si la incidencia no cumple el esquema OCSF Detection Finding. La
+     *         excepción interrumpe la ejecución del nodo: la instancia se queda detenida en esta tarea y el mensaje
+     *         Kafka se descarta sin reintentos ({@code KafkaErrorConfig}).
+     */
+    public void ajustarLogs(String level, DetectionFinding incidencia) {
+        LOG.info("Ajustando logs para el nivel: {}. TODO implementar la llamada al productor de comandos openC2",
+                level);
+        validar(incidencia);
+        logDetectionFinding(incidencia);
+    }
+
+    /** Comprueba que la incidencia es un Detection Finding OCSF válido. */
+    private void validar(DetectionFinding incidencia) {
+        if (incidencia == null) {
+            throw new IllegalArgumentException("La incidencia recibida está vacía");
+        }
+        OcsfValidationResult resultado = validator.validate(incidencia);
+        if (!resultado.isValid() || !resultado.is(DetectionFinding.class)) {
+            LOG.warn("Incidencia OCSF no válida (clase {}): {}", resultado.className(), resultado.errors());
+            throw new OcsfValidationException(resultado);
+        }
     }
 
     /**
-     * Muestra en el log los campos principales de un Detection Finding (OCSF 2004), indicando en cada línea
-     * el getter con el que se obtiene. Los objetos opcionales (actor, analytic...) pueden venir a null.
+     * Muestra en el log los campos principales de un Detection Finding (OCSF 2004),
+     * indicando en cada línea
+     * el getter con el que se obtiene. Los objetos opcionales (actor, analytic...)
+     * pueden venir a null.
      */
     private void logDetectionFinding(DetectionFinding df) {
         LOG.info("===== Detection Finding (class_uid={}, {}) =====", df.getClassUid(), df.getClassName());
@@ -63,14 +94,16 @@ public class LogsService {
         LOG.info("df.getFindingInfo().getDesc()           -> descripción: {}", info.getDesc());
         LOG.info("df.getFindingInfo().getTypes()          -> tipos de incidente: {}", info.getTypes());
         LOG.info("df.getFindingInfo().getCreatedTime()    -> fecha de creación: {}", fecha(info.getCreatedTime()));
-        LOG.info("df.getFindingInfo().getFirstSeenTime()  -> visto por primera vez: {}", fecha(info.getFirstSeenTime()));
+        LOG.info("df.getFindingInfo().getFirstSeenTime()  -> visto por primera vez: {}",
+                fecha(info.getFirstSeenTime()));
         LOG.info("df.getFindingInfo().getLastSeenTime()   -> visto por última vez: {}", fecha(info.getLastSeenTime()));
 
         // --- Analítica que generó la detección ---
         Analytic analytic = info.getAnalytic();
         if (analytic != null) {
             LOG.info("df.getFindingInfo().getAnalytic().getName() -> analítica: {}", analytic.getName());
-            LOG.info("df.getFindingInfo().getAnalytic().getType() -> tipo de analítica: {} (id {})", analytic.getType(), analytic.getTypeId());
+            LOG.info("df.getFindingInfo().getAnalytic().getType() -> tipo de analítica: {} (id {})", analytic.getType(),
+                    analytic.getTypeId());
             LOG.info("df.getFindingInfo().getAnalytic().getDesc() -> descripción: {}", analytic.getDesc());
         } else {
             LOG.info("df.getFindingInfo().getAnalytic() -> sin analítica");
@@ -82,7 +115,8 @@ public class LogsService {
         if (user != null) {
             LOG.info("df.getActor().getUser().getName() -> usuario: {}", user.getName());
             LOG.info("df.getActor().getUser().getUid()  -> id de usuario: {}", user.getUid());
-            LOG.info("df.getActor().getUser().getType() -> tipo de usuario: {} (id {})", user.getType(), user.getTypeId());
+            LOG.info("df.getActor().getUser().getType() -> tipo de usuario: {} (id {})", user.getType(),
+                    user.getTypeId());
         } else {
             LOG.info("df.getActor().getUser() -> sin usuario");
         }

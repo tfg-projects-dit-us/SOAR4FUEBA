@@ -3,25 +3,28 @@
   <itemDefinition id="_A13C8801-28F2-4795-B2C4-5E98E5D66595" structureRef="String" />
   <itemDefinition id="_5CBD3128-0FDD-4B58-B7F2-BFBC60245C25" structureRef="Boolean" />
   <itemDefinition id="incidenciaType" structureRef="String" />
+  <itemDefinition id="_B339AF8C-C62D-4705-9AB3-43A1C252E917" structureRef="us.dit.ueba.soar.ocsf.DetectionFinding" />
   <itemDefinition id="_AjustarLogs_InMessageType" structureRef="" />
-  <message id="_3DFA9E6F-F7BC-4F60-A1F8-30802F9E4908" itemRef="incidenciaType" name="detectionfinding" />
+  <message id="_3DFA9E6F-F7BC-4F60-A1F8-30802F9E4908" itemRef="_B339AF8C-C62D-4705-9AB3-43A1C252E917" name="detectionfinding" />
   <message id="_AjustarLogs_InMessage" itemRef="_AjustarLogs_InMessageType" />
-  <interface id="_E34E3FB1-C571-4345-910B-078734969EDF" name="us.dit.ueba.soar.services.wih.LogsService">
+  <interface id="_E1A72D96-A760-4C61-B39F-0E39F71C912E" name="us.dit.ueba.soar.services.wih.LogsService">
     <operation id="_LogsService_ajustarLogs_ServiceOperation" name="ajustarLogs" implementationRef="ajustarLogs">
       <inMessageRef>_AjustarLogs_InMessage</inMessageRef>
     </operation>
   </interface>
   <process id="gestion_incidente" name="gestion-incidente" drools:packageName="us.dit.ueba.soar" drools:version="1.0" isExecutable="true" processType="Public">
-    <extensionElements />
+    <extensionElements>
+      <drools:import name="us.dit.ueba.soar.ocsf.DetectionFinding" />
+    </extensionElements>
     <property id="_8B197D26-0DC5-4A67-A81A-530719BA7400" name="user" itemSubjectRef="_A13C8801-28F2-4795-B2C4-5E98E5D66595" />
     <property id="_C4DF1F3F-06A9-4F2E-8C59-EC7B4068D3EA" name="level" itemSubjectRef="_A13C8801-28F2-4795-B2C4-5E98E5D66595" />
     <property id="_36895BE1-80E4-4405-B232-16FC0F7783A8" name="resuelta" itemSubjectRef="_5CBD3128-0FDD-4B58-B7F2-BFBC60245C25" />
-    <property id="_7E4C2B1A-5D3F-4A8E-9C6B-2F1D0E9A8B7C" name="incidencia" itemSubjectRef="incidenciaType" />
+    <property id="_7E4C2B1A-5D3F-4A8E-9C6B-2F1D0E9A8B7C" name="incidencia" itemSubjectRef="_B339AF8C-C62D-4705-9AB3-43A1C252E917" />
     <startEvent id="_8360BC4E-2B2D-4DB6-BB53-97309EE5887C" name="detectionfinding">
       <outgoing>_28799762-18A3-4E64-9411-DFCAEC59DFC7</outgoing>
-      <dataOutput name="incidencia" id="_1A96E989-838D-4369-A8DA-CB60DA6A3477" drools:dtype="String" itemSubjectRef="_A13C8801-28F2-4795-B2C4-5E98E5D66595" />
-      <dataOutputAssociation id="_F29C04DB-7480-4941-9AD9-578FEAC4F483">
-        <sourceRef>_1A96E989-838D-4369-A8DA-CB60DA6A3477</sourceRef>
+      <dataOutput name="incidencia" id="_A993855D-B602-4577-91F2-B85AA818EB60" drools:dtype="us.dit.ueba.soar.ocsf.DetectionFinding" itemSubjectRef="_B339AF8C-C62D-4705-9AB3-43A1C252E917" />
+      <dataOutputAssociation id="_88E3D23A-EE80-4D39-A27D-6D823E41BD03">
+        <sourceRef>_A993855D-B602-4577-91F2-B85AA818EB60</sourceRef>
         <targetRef>_7E4C2B1A-5D3F-4A8E-9C6B-2F1D0E9A8B7C</targetRef>
       </dataOutputAssociation>
       <outputSet id="_5B2E8D41-7C6A-4F39-8E1D-3A9C0B7F6E25">
@@ -56,62 +59,62 @@
       </extensionElements>
       <incoming>_BD5BFB38-AAAF-4CE7-8330-3AEBDD323515</incoming>
       <outgoing>_C8566A12-A9F8-4FA1-A5CF-4E8C927999FA</outgoing>
-      <ioSpecification id="_09170C75-3CB6-489F-A882-38641583053A">
-        <dataInput id="_39EFA312_TaskNameInput" name="TaskName" drools:dtype="Object" itemSubjectRef="_A13C8801-28F2-4795-B2C4-5E98E5D66595" />
-        <dataInput id="_39EFA312_GroupIdInput" name="GroupId" drools:dtype="Object" itemSubjectRef="_A13C8801-28F2-4795-B2C4-5E98E5D66595" />
-        <dataInput id="_39EFA312_incidenciaInput" name="incidencia" drools:dtype="String" itemSubjectRef="_A13C8801-28F2-4795-B2C4-5E98E5D66595" />
-        <dataOutput name="resuelta" id="_AC2B17C9-3C09-4E3B-9C24-07BD9A6A02F5" drools:dtype="Boolean" itemSubjectRef="_5CBD3128-0FDD-4B58-B7F2-BFBC60245C25" />
-        <inputSet id="_37655A7B-0714-49CF-96F4-620FBEB43D3A">
-          <dataInputRefs>_39EFA312_TaskNameInput</dataInputRefs>
-          <dataInputRefs>_39EFA312_GroupIdInput</dataInputRefs>
-          <dataInputRefs>_39EFA312_incidenciaInput</dataInputRefs>
+      <ioSpecification id="_12DC381A-102D-4922-A274-87B491CF3840">
+        <dataInput id="_CAF12C42-9B14-41B1-B3C6-58D873CF51C5" name="TaskName" drools:dtype="Object" />
+        <dataInput id="_9F86D830-D89E-46BE-919A-56136001442A" name="GroupId" drools:dtype="Object" />
+        <dataInput id="_01333B1F-9F75-494A-9DBA-17473D3B9F46" name="incidencia" drools:dtype="us.dit.ueba.soar.ocsf.DetectionFinding" itemSubjectRef="_B339AF8C-C62D-4705-9AB3-43A1C252E917" />
+        <dataOutput name="resuelta" id="_1779E6AA-92C8-458E-A837-F028F8B933F2" drools:dtype="Boolean" itemSubjectRef="_5CBD3128-0FDD-4B58-B7F2-BFBC60245C25" />
+        <inputSet id="_DC777C91-F9EA-4635-8F8C-EFAF8E08BEAC">
+          <dataInputRefs>_CAF12C42-9B14-41B1-B3C6-58D873CF51C5</dataInputRefs>
+          <dataInputRefs>_9F86D830-D89E-46BE-919A-56136001442A</dataInputRefs>
+          <dataInputRefs>_01333B1F-9F75-494A-9DBA-17473D3B9F46</dataInputRefs>
         </inputSet>
-        <outputSet id="_74F8B64C-6876-40FA-A769-52C5D49DBB37">
-          <dataOutputRefs>_AC2B17C9-3C09-4E3B-9C24-07BD9A6A02F5</dataOutputRefs>
+        <outputSet id="_2DB28C63-B23D-4B8A-95AD-75D6B52919ED">
+          <dataOutputRefs>_1779E6AA-92C8-458E-A837-F028F8B933F2</dataOutputRefs>
         </outputSet>
       </ioSpecification>
-      <dataInputAssociation>
-        <targetRef>_39EFA312_TaskNameInput</targetRef>
-        <assignment>
-          <from xsi:type="tFormalExpression">RevisarIncidencia</from>
-          <to xsi:type="tFormalExpression">_39EFA312_TaskNameInput</to>
+      <dataInputAssociation id="_2445D15E-C764-4FE9-A8F6-576BD2B20C08">
+        <targetRef>_CAF12C42-9B14-41B1-B3C6-58D873CF51C5</targetRef>
+        <assignment id="_4579600B-830E-48D4-93E9-82101122247D">
+          <from id="_D888B82B-A2E4-486A-851D-95720DE320CE" xsi:type="tFormalExpression">RevisarIncidencia</from>
+          <to id="_4251D493-3963-472E-BC17-C2CFCA3DC6D4">_CAF12C42-9B14-41B1-B3C6-58D873CF51C5</to>
         </assignment>
       </dataInputAssociation>
-      <dataInputAssociation>
-        <targetRef>_39EFA312_GroupIdInput</targetRef>
-        <assignment>
-          <from xsi:type="tFormalExpression">soc</from>
-          <to xsi:type="tFormalExpression">_39EFA312_GroupIdInput</to>
+      <dataInputAssociation id="_D5BAAB02-E03D-402B-BECB-AD260D9DFD9A">
+        <targetRef>_9F86D830-D89E-46BE-919A-56136001442A</targetRef>
+        <assignment id="_0FA84696-B701-4B2E-A2C6-3E5E5A0097E3">
+          <from id="_55BFADD3-726B-480E-9239-901EA16C4BF1" xsi:type="tFormalExpression">soc</from>
+          <to id="_65E91C75-E6BC-43B1-94D1-5A00644B0A00">_9F86D830-D89E-46BE-919A-56136001442A</to>
         </assignment>
       </dataInputAssociation>
-      <dataInputAssociation id="_39EFA312_incidenciaInputAssociation">
+      <dataInputAssociation id="_088F14D9-54F5-41EA-A479-F165D6A641DE">
         <sourceRef>_7E4C2B1A-5D3F-4A8E-9C6B-2F1D0E9A8B7C</sourceRef>
-        <targetRef>_39EFA312_incidenciaInput</targetRef>
+        <targetRef>_01333B1F-9F75-494A-9DBA-17473D3B9F46</targetRef>
       </dataInputAssociation>
-      <dataOutputAssociation id="_09ECDE79-14EA-4385-9865-8B6ED95DBDC5">
-        <sourceRef>_AC2B17C9-3C09-4E3B-9C24-07BD9A6A02F5</sourceRef>
+      <dataOutputAssociation id="_9E35A5E7-38ED-491B-A00D-F15EEBE1E961">
+        <sourceRef>_1779E6AA-92C8-458E-A837-F028F8B933F2</sourceRef>
         <targetRef>_36895BE1-80E4-4405-B232-16FC0F7783A8</targetRef>
       </dataOutputAssociation>
     </userTask>
-    <serviceTask id="_5526E417-2590-4FBE-8BE4-3A1CCF44C039" name="Reajustar Logs" implementation="Java" operationRef="_LogsService_ajustarLogs_ServiceOperation" drools:serviceimplementation="Java" drools:serviceinterface="us.dit.ueba.soar.services.LogsService" drools:serviceoperation="ajustarLogs">
+    <serviceTask id="_5526E417-2590-4FBE-8BE4-3A1CCF44C039" name="Reajustar Logs" implementation="Java" operationRef="_LogsService_ajustarLogs_ServiceOperation" drools:serviceimplementation="Java" drools:serviceinterface="us.dit.ueba.soar.services.wih.LogsService" drools:serviceoperation="ajustarLogs">
       <incoming>_94B79310-9C23-4015-886D-41DF5E468A72</incoming>
       <outgoing>_5E271B0A-46A4-4EFD-A09E-2399E47819BA</outgoing>
-      <ioSpecification id="_2EF55E03-D9DF-4552-9A68-22F3DCBD196C">
-        <dataInput id="_269761E6-D26B-441D-BA65-A40DD4297A86" name="level" drools:dtype="String" itemSubjectRef="incidenciaType" />
-        <dataInput id="_FCA21C7E-7B84-492A-AB09-517FABBCC088" name="incidencia" drools:dtype="String" itemSubjectRef="incidenciaType" />
-        <inputSet id="_6FCFD64F-A4E3-482A-ADA6-E5E750B1205A">
-          <dataInputRefs>_269761E6-D26B-441D-BA65-A40DD4297A86</dataInputRefs>
-          <dataInputRefs>_FCA21C7E-7B84-492A-AB09-517FABBCC088</dataInputRefs>
+      <ioSpecification id="_E99C5361-8468-4878-960A-A92D7FC35055">
+        <dataInput id="_A9C74D39-1F95-4EC0-A880-97F4C0032607" name="level" drools:dtype="String" itemSubjectRef="incidenciaType" />
+        <dataInput id="_3A551548-C448-414F-819C-DEF4E64830D5" name="incidencia" drools:dtype="us.dit.ueba.soar.ocsf.DetectionFinding" itemSubjectRef="_B339AF8C-C62D-4705-9AB3-43A1C252E917" />
+        <inputSet id="_5B6DAF64-9B44-4D5E-8AFD-49B5906E5C74">
+          <dataInputRefs>_A9C74D39-1F95-4EC0-A880-97F4C0032607</dataInputRefs>
+          <dataInputRefs>_3A551548-C448-414F-819C-DEF4E64830D5</dataInputRefs>
         </inputSet>
-        <outputSet id="_E56F0809-D1EB-455D-BEAA-4ED943F40509" />
+        <outputSet id="_C42999C2-C57C-4476-81EA-08C02C0CE54E" />
       </ioSpecification>
-      <dataInputAssociation id="_FCFA9946-5342-49E5-AA56-CDFA718866FF">
+      <dataInputAssociation id="_229B0B8F-3B22-41A3-B0A3-AD20AA287B50">
         <sourceRef>_C4DF1F3F-06A9-4F2E-8C59-EC7B4068D3EA</sourceRef>
-        <targetRef>_269761E6-D26B-441D-BA65-A40DD4297A86</targetRef>
+        <targetRef>_A9C74D39-1F95-4EC0-A880-97F4C0032607</targetRef>
       </dataInputAssociation>
-      <dataInputAssociation id="_3B52E0B1-C2A7-4302-B2F1-245CEE59427B">
+      <dataInputAssociation id="_8B795C93-17F5-4CE7-B113-FBB7F7E486A4">
         <sourceRef>_7E4C2B1A-5D3F-4A8E-9C6B-2F1D0E9A8B7C</sourceRef>
-        <targetRef>_FCA21C7E-7B84-492A-AB09-517FABBCC088</targetRef>
+        <targetRef>_3A551548-C448-414F-819C-DEF4E64830D5</targetRef>
       </dataInputAssociation>
     </serviceTask>
     <serviceTask id="_A6E9756B-C2B8-4EE4-A323-63446689071F" name="Ajustar logs" implementation="Java" operationRef="_LogsService_ajustarLogs_ServiceOperation" drools:serviceimplementation="Java" drools:serviceinterface="us.dit.ueba.soar.services.wih.LogsService" drools:serviceoperation="ajustarLogs">
@@ -125,22 +128,22 @@
       </extensionElements>
       <incoming>_28799762-18A3-4E64-9411-DFCAEC59DFC7</incoming>
       <outgoing>_92ADB633-A9D1-470D-8B52-672CA019EC6B</outgoing>
-      <ioSpecification id="_1DB4236E-607A-49D7-9016-13C41819E98A">
-        <dataInput id="_191776A9-4765-4131-A5F7-A2DF61F5FBDC" name="level" drools:dtype="String" itemSubjectRef="incidenciaType" />
-        <dataInput id="_12EA1A4D-3FB0-4217-A1B5-65E407D89420" name="incidencia" drools:dtype="String" itemSubjectRef="incidenciaType" />
-        <inputSet id="_80820A48-F02B-4577-9861-76BDE73DB912">
-          <dataInputRefs>_191776A9-4765-4131-A5F7-A2DF61F5FBDC</dataInputRefs>
-          <dataInputRefs>_12EA1A4D-3FB0-4217-A1B5-65E407D89420</dataInputRefs>
+      <ioSpecification id="_C12A5620-CEA7-43EF-BD87-844D9CE34E21">
+        <dataInput id="_685FF94D-CBB2-4BC7-B4F9-EEBF0EB125FC" name="level" drools:dtype="String" itemSubjectRef="incidenciaType" />
+        <dataInput id="_92669D0A-8322-4E3B-880D-0972C5BB7B93" name="incidencia" drools:dtype="us.dit.ueba.soar.ocsf.DetectionFinding" itemSubjectRef="_B339AF8C-C62D-4705-9AB3-43A1C252E917" />
+        <inputSet id="_65F83B6A-EBA4-4F29-B96D-6F83A5FEB29A">
+          <dataInputRefs>_685FF94D-CBB2-4BC7-B4F9-EEBF0EB125FC</dataInputRefs>
+          <dataInputRefs>_92669D0A-8322-4E3B-880D-0972C5BB7B93</dataInputRefs>
         </inputSet>
-        <outputSet id="_EB9A2858-309E-42CA-B9BC-A1E2BB704914" />
+        <outputSet id="_D5334F6B-C00C-43D7-A3B3-4E3F27AB1D52" />
       </ioSpecification>
-      <dataInputAssociation id="_3BE2AA27-4AA2-4C46-83D0-59A74E61C87D">
+      <dataInputAssociation id="_EE83FD41-95D1-40B1-A3E4-641DB89F4C45">
         <sourceRef>_C4DF1F3F-06A9-4F2E-8C59-EC7B4068D3EA</sourceRef>
-        <targetRef>_191776A9-4765-4131-A5F7-A2DF61F5FBDC</targetRef>
+        <targetRef>_685FF94D-CBB2-4BC7-B4F9-EEBF0EB125FC</targetRef>
       </dataInputAssociation>
-      <dataInputAssociation id="_A5A08D1B-195A-4747-B38A-5C27D7FD7165">
+      <dataInputAssociation id="_A46A9850-E1B4-4BDF-8DB6-7102789A74E2">
         <sourceRef>_7E4C2B1A-5D3F-4A8E-9C6B-2F1D0E9A8B7C</sourceRef>
-        <targetRef>_12EA1A4D-3FB0-4217-A1B5-65E407D89420</targetRef>
+        <targetRef>_92669D0A-8322-4E3B-880D-0972C5BB7B93</targetRef>
       </dataInputAssociation>
     </serviceTask>
     <sequenceFlow id="_28799762-18A3-4E64-9411-DFCAEC59DFC7" sourceRef="_8360BC4E-2B2D-4DB6-BB53-97309EE5887C" targetRef="_A6E9756B-C2B8-4EE4-A323-63446689071F" />
