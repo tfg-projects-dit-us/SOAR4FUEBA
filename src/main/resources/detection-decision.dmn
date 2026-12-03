@@ -1,0 +1,837 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20240513/MODEL/" xmlns:dmndi="https://www.omg.org/spec/DMN/20230324/DMNDI/" xmlns:dc="http://www.omg.org/spec/DMN/20180521/DC/" xmlns:di="http://www.omg.org/spec/DMN/20180521/DI/" xmlns:kie="https://kie.org/dmn/extensions/1.0" expressionLanguage="https://www.omg.org/spec/DMN/20240513/FEEL/" namespace="https://kie.org/dmn/_4108DC7F-B8CF-4201-85A8-02A280358EB8" id="_D2DA81C1-D56F-4C04-8010-E59BDF64190A" name="DMN_2ACFE32E-F702-4D04-B4E5-A01C340B6448">
+  <itemDefinition id="_6BDF623A-34FB-41FF-8DCC-9AC5E6A70B7B" name="DfDecisionResponse" isCollection="false" typeLanguage="https://www.omg.org/spec/DMN/20240513/FEEL/">
+    <itemComponent id="_5E21EDBC-5003-4D88-9F54-F4752C6B4754" name="user" isCollection="false" typeLanguage="https://www.omg.org/spec/DMN/20240513/FEEL/">
+      <typeRef>string</typeRef>
+    </itemComponent>
+    <itemComponent id="_75B67DAB-F5FF-4950-877E-5272B0D8434B" name="lifeCycle" isCollection="false" typeLanguage="https://www.omg.org/spec/DMN/20240513/FEEL/">
+      <typeRef>number</typeRef>
+    </itemComponent>
+    <itemComponent id="_2E617926-54AD-475A-BA0E-A7FA445B78E0" name="error" isCollection="false" typeLanguage="https://www.omg.org/spec/DMN/20240513/FEEL/">
+      <typeRef>boolean</typeRef>
+    </itemComponent>
+    <itemComponent id="_35B9DEFC-E774-478D-88D1-FF6E249046D1" name="logLevel" isCollection="false" typeLanguage="https://www.omg.org/spec/DMN/20240513/FEEL/">
+      <typeRef>string</typeRef>
+    </itemComponent>
+  </itemDefinition>
+  <itemDefinition id="_9B49076B-C5FF-4693-BA43-6E793BB19E8C" name="DetectionFinding" isCollection="false" typeLanguage="https://www.omg.org/spec/DMN/20240513/FEEL/">
+    <description>DetectionFinding</description>
+    <itemComponent id="_BAC4FB4A-5A91-4E88-AB80-8266F4365AD4" name="message" isCollection="false" typeLanguage="https://www.omg.org/spec/DMN/20240513/FEEL/">
+      <typeRef>string</typeRef>
+    </itemComponent>
+    <itemComponent id="_715BF7A9-81AF-4893-9025-849962FE319C" name="status" isCollection="false" typeLanguage="https://www.omg.org/spec/DMN/20240513/FEEL/">
+      <typeRef>string</typeRef>
+    </itemComponent>
+    <itemComponent id="_8E41174F-A4E5-46AE-82A2-6096014CDBE3" name="status_id" isCollection="false" typeLanguage="https://www.omg.org/spec/DMN/20240513/FEEL/">
+      <typeRef>number</typeRef>
+    </itemComponent>
+    <itemComponent id="_8C1188DF-2D8D-4FF6-8444-9A0F49A59B17" name="time" isCollection="false" typeLanguage="https://www.omg.org/spec/DMN/20240513/FEEL/">
+      <typeRef>date and time</typeRef>
+    </itemComponent>
+    <itemComponent id="_F2B8F28B-3D55-4035-BBF9-6FD53DB13F8F" name="type_name" isCollection="false" typeLanguage="https://www.omg.org/spec/DMN/20240513/FEEL/">
+      <typeRef>string</typeRef>
+    </itemComponent>
+    <itemComponent id="_B2E8AF2D-C22D-4942-BA4E-8499B8EBD3B7" name="type_uid" isCollection="false" typeLanguage="https://www.omg.org/spec/DMN/20240513/FEEL/">
+      <typeRef>number</typeRef>
+    </itemComponent>
+    <itemComponent id="_59FED270-3088-4039-80A2-3F0E03719353" name="activity_name" isCollection="false" typeLanguage="https://www.omg.org/spec/DMN/20240513/FEEL/">
+      <typeRef>string</typeRef>
+    </itemComponent>
+    <itemComponent id="_598D7CB2-A34D-42AF-AA20-89278391D29C" name="activity_id" isCollection="false" typeLanguage="https://www.omg.org/spec/DMN/20240513/FEEL/">
+      <typeRef>number</typeRef>
+    </itemComponent>
+    <itemComponent id="_D196EA3E-1503-430F-9CA7-7BF3E0A74926" name="class_name" isCollection="false" typeLanguage="https://www.omg.org/spec/DMN/20240513/FEEL/">
+      <typeRef>string</typeRef>
+    </itemComponent>
+    <itemComponent id="_CED62D30-F781-462F-948B-C35B25B0280E" name="class_uid" isCollection="false" typeLanguage="https://www.omg.org/spec/DMN/20240513/FEEL/">
+      <typeRef>number</typeRef>
+    </itemComponent>
+    <itemComponent id="_A49B1B88-774D-4913-959C-8057E2495BEF" name="category_name" isCollection="false" typeLanguage="https://www.omg.org/spec/DMN/20240513/FEEL/">
+      <typeRef>string</typeRef>
+    </itemComponent>
+    <itemComponent id="_B26FFFAF-2D3E-4EED-A0ED-2F536A8797B1" name="category_uid" isCollection="false" typeLanguage="https://www.omg.org/spec/DMN/20240513/FEEL/">
+      <typeRef>number</typeRef>
+    </itemComponent>
+    <itemComponent id="_583C1E36-CBC7-47A1-91C2-FA4EEE0A373E" name="evidences" isCollection="true" typeLanguage="https://www.omg.org/spec/DMN/20240513/FEEL/">
+      <itemComponent id="_259C93F4-2813-480C-A930-9D111B444450" name="data" isCollection="false" typeLanguage="https://www.omg.org/spec/DMN/20240513/FEEL/">
+        <itemComponent id="_FF9DEFFD-B702-4017-AD18-8063C34D7344" name="desc" isCollection="false" typeLanguage="https://www.omg.org/spec/DMN/20240513/FEEL/">
+          <typeRef>string</typeRef>
+        </itemComponent>
+      </itemComponent>
+      <itemComponent id="_32BA0038-A2D2-4217-BFB2-64ED42E3BCDD" name="user" isCollection="false" typeLanguage="https://www.omg.org/spec/DMN/20240513/FEEL/">
+        <itemComponent id="_665445C3-DCBF-4912-A8D9-0563CBD2D53C" name="uid" isCollection="false" typeLanguage="https://www.omg.org/spec/DMN/20240513/FEEL/">
+          <typeRef>string</typeRef>
+        </itemComponent>
+        <itemComponent id="_CB317513-A339-4A13-9E8D-ABB5D6BF96BE" name="name" isCollection="false" typeLanguage="https://www.omg.org/spec/DMN/20240513/FEEL/">
+          <typeRef>string</typeRef>
+        </itemComponent>
+      </itemComponent>
+      <itemComponent id="_AAC46695-515C-44D2-BBC1-044436DB80C7" name="name" isCollection="false" typeLanguage="https://www.omg.org/spec/DMN/20240513/FEEL/">
+        <typeRef>string</typeRef>
+      </itemComponent>
+    </itemComponent>
+    <itemComponent id="_8C541B10-0F2A-4B1C-AF66-3892F05A19F9" name="actor" isCollection="false" typeLanguage="https://www.omg.org/spec/DMN/20240513/FEEL/">
+      <itemComponent id="_FC0763BF-8FC3-4BB4-B873-F0A757E5C9C5" name="user" isCollection="false" typeLanguage="https://www.omg.org/spec/DMN/20240513/FEEL/">
+        <itemComponent id="_B6E1195D-51FB-40A7-8B81-04EE175FF961" name="type" isCollection="false" typeLanguage="https://www.omg.org/spec/DMN/20240513/FEEL/">
+          <typeRef>string</typeRef>
+        </itemComponent>
+        <itemComponent id="_17CF9A15-0E6B-4229-ADDE-1A12C69C91DB" name="type_id" isCollection="false" typeLanguage="https://www.omg.org/spec/DMN/20240513/FEEL/">
+          <typeRef>number</typeRef>
+        </itemComponent>
+        <itemComponent id="_89D87AE6-2788-49B7-A632-C50546DF691B" name="uid" isCollection="false" typeLanguage="https://www.omg.org/spec/DMN/20240513/FEEL/">
+          <typeRef>string</typeRef>
+        </itemComponent>
+        <itemComponent id="_AD237283-F474-405A-A6CB-4A00BD412017" name="name" isCollection="false" typeLanguage="https://www.omg.org/spec/DMN/20240513/FEEL/">
+          <typeRef>string</typeRef>
+        </itemComponent>
+      </itemComponent>
+    </itemComponent>
+    <itemComponent id="_1A69F66E-3E2A-4AEE-87DF-C317A3D48B57" name="finding_info" isCollection="false" typeLanguage="https://www.omg.org/spec/DMN/20240513/FEEL/">
+      <itemComponent id="_01F8A6AA-70AC-4D8B-96CE-7C81BBD406EE" name="analytic" isCollection="false" typeLanguage="https://www.omg.org/spec/DMN/20240513/FEEL/">
+        <itemComponent id="_9FCEB500-7CD2-4F27-B696-F348278BED05" name="desc" isCollection="false" typeLanguage="https://www.omg.org/spec/DMN/20240513/FEEL/">
+          <typeRef>string</typeRef>
+        </itemComponent>
+        <itemComponent id="_184A6611-163B-49CA-A8B8-9DC4AD703B82" name="type" isCollection="false" typeLanguage="https://www.omg.org/spec/DMN/20240513/FEEL/">
+          <typeRef>string</typeRef>
+        </itemComponent>
+        <itemComponent id="_FADB8B3D-E8FF-4F1D-9174-D74523FD77F2" name="type_id" isCollection="false" typeLanguage="https://www.omg.org/spec/DMN/20240513/FEEL/">
+          <typeRef>number</typeRef>
+        </itemComponent>
+        <itemComponent id="_298506F2-D369-4796-B929-9C977B6DDCE4" name="name" isCollection="false" typeLanguage="https://www.omg.org/spec/DMN/20240513/FEEL/">
+          <typeRef>string</typeRef>
+        </itemComponent>
+      </itemComponent>
+      <itemComponent id="_71FDA548-4604-4915-B5CD-2D047A0A578D" name="last_seen_time" isCollection="false" typeLanguage="https://www.omg.org/spec/DMN/20240513/FEEL/">
+        <typeRef>date and time</typeRef>
+      </itemComponent>
+      <itemComponent id="_5F416D1C-56FB-4AA3-BF76-E7849F617767" name="first_seen_time" isCollection="false" typeLanguage="https://www.omg.org/spec/DMN/20240513/FEEL/">
+        <typeRef>date and time</typeRef>
+      </itemComponent>
+      <itemComponent id="_2B63D8D4-5E62-4436-9CE7-58F5BF64C5E5" name="created_time" isCollection="false" typeLanguage="https://www.omg.org/spec/DMN/20240513/FEEL/">
+        <typeRef>date and time</typeRef>
+      </itemComponent>
+      <itemComponent id="_BC5475BE-20F7-42D6-A729-DEDB483298E8" name="desc" isCollection="false" typeLanguage="https://www.omg.org/spec/DMN/20240513/FEEL/">
+        <typeRef>string</typeRef>
+      </itemComponent>
+      <itemComponent id="_0BA0EFDD-7142-4BD9-9A9F-00D4EB73D16A" name="title" isCollection="false" typeLanguage="https://www.omg.org/spec/DMN/20240513/FEEL/">
+        <typeRef>string</typeRef>
+      </itemComponent>
+      <itemComponent id="_897C50A4-A854-4E79-992A-B1B663151A78" name="uid" isCollection="false" typeLanguage="https://www.omg.org/spec/DMN/20240513/FEEL/">
+        <typeRef>string</typeRef>
+      </itemComponent>
+      <itemComponent id="_58FB0A3B-B7E2-402B-AF49-7DF1599D6E02" name="types" isCollection="true" typeLanguage="https://www.omg.org/spec/DMN/20240513/FEEL/">
+        <typeRef>string</typeRef>
+      </itemComponent>
+    </itemComponent>
+    <itemComponent id="_8CAE9F99-B6F9-41F3-8998-BD6D22891788" name="risk_score" isCollection="false" typeLanguage="https://www.omg.org/spec/DMN/20240513/FEEL/">
+      <typeRef>number</typeRef>
+    </itemComponent>
+    <itemComponent id="_95D2D7E7-AFE0-4277-B1D2-29D27CC31701" name="severity_id" isCollection="false" typeLanguage="https://www.omg.org/spec/DMN/20240513/FEEL/">
+      <typeRef>number</typeRef>
+    </itemComponent>
+  </itemDefinition>
+  <decision name="response" id="_F4286508-527D-4EE4-AAC9-35BC82D9CF78">
+    <variable id="_CF8F7F36-F78F-45BC-B9C0-93E7CC3B1748" name="response" typeRef="DfDecisionResponse" />
+    <informationRequirement id="_207BB858-2644-488A-9D15-B44D173D4E38">
+      <requiredInput href="#_66FECF42-6CA8-40FF-A6EF-5300D3652CC8" />
+    </informationRequirement>
+    <decisionTable id="_52E78C1E-C883-4FC0-9F3B-DCF3DEFC457D" typeRef="DfDecisionResponse" hitPolicy="FIRST" label="response">
+      <input id="_747E0001-343A-4220-93C0-88FEBC21D1CB">
+        <inputExpression id="_D57CFBF4-98C1-4E94-90BF-D74D65CF93D8" typeRef="string">
+          <text>df.message</text>
+        </inputExpression>
+      </input>
+      <input id="_4DB74368-B9D1-4025-9BBC-F89D951CB13A">
+        <inputExpression id="_1F9DC9A8-E744-42F4-9FCC-9BF719F715DA" typeRef="string">
+          <text>df.status</text>
+        </inputExpression>
+      </input>
+      <input id="_97519781-79F9-4DC5-B5DC-87FBE029A563">
+        <inputExpression id="_334ADAB7-0009-4ECD-9F22-D93011EB0EDB" typeRef="number">
+          <text>df.status_id</text>
+        </inputExpression>
+      </input>
+      <input id="_9FD8DF30-39F2-43F2-93BD-499267F4764A">
+        <inputExpression id="_06773EFE-4868-41F3-9110-AA0F2EFBB559" typeRef="date and time">
+          <text>df.time</text>
+        </inputExpression>
+      </input>
+      <input id="_9522E3BE-81E3-4463-9BCF-75602F4E3402">
+        <inputExpression id="_9ADEBECD-2D6D-4539-A44A-D277A57B434E" typeRef="string">
+          <text>df.type_name</text>
+        </inputExpression>
+      </input>
+      <input id="_148F0718-760D-4D4E-ACB4-92CD0BF7EC82">
+        <inputExpression id="_696924C4-5143-4112-AD41-4C55E7F0AF9C" typeRef="number">
+          <text>df.type_uid</text>
+        </inputExpression>
+      </input>
+      <input id="_388F8F84-ADAD-4C9A-A50F-E3B1C7A7B5E0">
+        <inputExpression id="_CAEB88E8-E20D-4672-9CE0-9338D5EA54B8" typeRef="string">
+          <text>df.activity_name</text>
+        </inputExpression>
+      </input>
+      <input id="_D468E045-8927-4CD9-9686-A44424F98F6D">
+        <inputExpression id="_A1A1B4E2-6B0E-43AA-A02F-6EE9C8D2E67F" typeRef="number">
+          <text>df.activity_id</text>
+        </inputExpression>
+      </input>
+      <input id="_14B435D1-789A-4C8D-BFE4-2C5572D79936">
+        <inputExpression id="_13F50244-C959-4EA1-8430-5F2FE1A05A43" typeRef="string">
+          <text>df.class_name</text>
+        </inputExpression>
+      </input>
+      <input id="_5B54349A-9B17-48DE-A064-D5FD50BA765E">
+        <inputExpression id="_5D68C013-DD50-417A-804B-AF33FF1453A3" typeRef="number">
+          <text>df.class_uid</text>
+        </inputExpression>
+      </input>
+      <input id="_C3B37325-B50A-4722-887A-8408FB961033">
+        <inputExpression id="_D9C1A155-15A9-4D81-B7E2-D542D7854022" typeRef="string">
+          <text>df.category_name</text>
+        </inputExpression>
+      </input>
+      <input id="_327A27D2-7D49-481B-A30E-75A2540D7AA2">
+        <inputExpression id="_A6519CDF-5FC8-49F6-9DE7-B9308BE5C763" typeRef="number">
+          <text>df.category_uid</text>
+        </inputExpression>
+      </input>
+      <input id="_D3D54241-4EB7-4A54-AC7E-3A1F8187D195">
+        <inputExpression id="_6F1B22F9-B2DF-4A1A-BF46-E59866DF786E" typeRef="string">
+          <text>df.evidences.data.desc</text>
+        </inputExpression>
+      </input>
+      <input id="_DFF7B19D-A786-4F6C-9F01-A18D1882AC8F">
+        <inputExpression id="_5B0EB817-F930-4458-A8C2-B5B5081C810E" typeRef="string">
+          <text>df.evidences.user.uid</text>
+        </inputExpression>
+      </input>
+      <input id="_ADA5F422-1793-4825-9753-8DBEE7C68CB5">
+        <inputExpression id="_D43C33E3-E271-40E1-9BF9-F488567D2FBE" typeRef="string">
+          <text>df.evidences.user.name</text>
+        </inputExpression>
+      </input>
+      <input id="_22364571-2803-4742-845E-66501D5CB85C">
+        <inputExpression id="_45E38D36-C7AB-49D0-80DF-EEB0F559BE01" typeRef="string">
+          <text>df.evidences.name</text>
+        </inputExpression>
+      </input>
+      <input id="_5D72F31E-F4AF-49AE-8DD8-2AC74BAA4FBE">
+        <inputExpression id="_1BE9D607-54D4-4351-9FD6-71BB7B566B5A" typeRef="string">
+          <text>df.actor.user.type</text>
+        </inputExpression>
+      </input>
+      <input id="_76091ED3-3771-4C5C-9D9F-82B5BBA38409">
+        <inputExpression id="_F4F7143F-1725-41E1-9A05-8D6505D3AE89" typeRef="number">
+          <text>df.actor.user.type_id</text>
+        </inputExpression>
+      </input>
+      <input id="_4A52A5F5-BB5E-42A9-8BF0-9C5FEE819FD9">
+        <inputExpression id="_C5F8E065-6BE0-415E-83CA-19A81F69571B" typeRef="string">
+          <text>df.actor.user.uid</text>
+        </inputExpression>
+      </input>
+      <input id="_60A1E62B-DE0B-4216-8B6F-877E21FEFB9D">
+        <inputExpression id="_1A47EFB3-D3D5-476E-B14F-EDD59022263F" typeRef="string">
+          <text>df.actor.user.name</text>
+        </inputExpression>
+      </input>
+      <input id="_750DF984-B320-402B-881F-535897626B64">
+        <inputExpression id="_3DD14C31-1E63-4435-A099-07DC1C1060DE" typeRef="string">
+          <text>df.finding_info.analytic.desc</text>
+        </inputExpression>
+      </input>
+      <input id="_9BA8B0E9-94A4-4BCB-9D37-B2C8EB42C460">
+        <inputExpression id="_0D486DDF-8FC3-4939-AEAF-36A93A1C7A83" typeRef="string">
+          <text>df.finding_info.analytic.type</text>
+        </inputExpression>
+      </input>
+      <input id="_AFA7E27B-9450-46A6-99F4-752D3A896D6C">
+        <inputExpression id="_DC862307-82EF-45DA-930E-FE469C2AA6B5" typeRef="number">
+          <text>df.finding_info.analytic.type_id</text>
+        </inputExpression>
+      </input>
+      <input id="_C6109407-239F-419E-B301-AD75856A3895">
+        <inputExpression id="_E150CD65-4DF4-456F-ADA3-5E5896ACD6C0" typeRef="string">
+          <text>df.finding_info.analytic.name</text>
+        </inputExpression>
+      </input>
+      <input id="_3D9924B3-5225-4906-BEB0-8BAE748CA0A4">
+        <inputExpression id="_452D2254-1566-4F8A-9AF1-2204B02D8CB8" typeRef="date and time">
+          <text>df.finding_info.last_seen_time</text>
+        </inputExpression>
+      </input>
+      <input id="_DF1B5051-130E-4B15-865D-562BB159F817">
+        <inputExpression id="_2A6DA187-CC3B-447B-8252-155C69885865" typeRef="date and time">
+          <text>df.finding_info.first_seen_time</text>
+        </inputExpression>
+      </input>
+      <input id="_AF16F9FE-F73C-41EA-8BB1-A803B098CDB9">
+        <inputExpression id="_ECCB10F0-0F17-49FB-8974-AE8209EFCF0C" typeRef="date and time">
+          <text>df.finding_info.created_time</text>
+        </inputExpression>
+      </input>
+      <input id="_7CA19A6E-DF9F-4089-AD26-D21AD0AB5FA0">
+        <inputExpression id="_2D186656-2AF3-4981-893B-AA0E58350C91" typeRef="string">
+          <text>df.finding_info.desc</text>
+        </inputExpression>
+      </input>
+      <input id="_A3AB5FC6-D898-4A11-9E69-5523E9CDE4BE">
+        <inputExpression id="_13C3605C-8AFB-45F9-BF97-A39345E2373D" typeRef="string">
+          <text>df.finding_info.title</text>
+        </inputExpression>
+      </input>
+      <input id="_0EBFB168-7BAE-4425-AA7F-F91A4CB638DD">
+        <inputExpression id="_C712BF7D-B2F8-4DEE-875F-75A56BE826A1" typeRef="string">
+          <text>df.finding_info.uid</text>
+        </inputExpression>
+      </input>
+      <input id="_AFEABE90-3E24-47C9-95E0-6ED9BE2CEF04">
+        <inputExpression id="_09C410FF-3E36-4065-9E4E-FB3367DF701F" typeRef="string">
+          <text>df.finding_info.types</text>
+        </inputExpression>
+      </input>
+      <input id="_EDEA9837-6400-427A-A539-009DD43D9BEB">
+        <inputExpression id="_7E26B32F-BD8A-44B6-80ED-F185B0838D09" typeRef="number">
+          <text>df.risk_score</text>
+        </inputExpression>
+      </input>
+      <input id="_A1F04433-227C-42DF-99AD-5BC5917495C0">
+        <inputExpression id="_32B2F126-2894-433D-AFA7-71F0362A53EF" typeRef="number">
+          <text>df.severity_id</text>
+        </inputExpression>
+      </input>
+      <output id="_24BA9A7E-279B-49F2-A6EF-50D7AF0F71B6" name="response.user" typeRef="string" />
+      <output id="_00DE0BFB-13CE-412A-B6E7-A80735EF427B" name="response.lifeCycle" typeRef="number" />
+      <output id="_0030ABFC-DF41-45E1-9D94-63BB4D0A1B06" name="response.error" typeRef="boolean" />
+      <output id="_13F7E8CD-D3AA-4F11-B68E-82A00BF0DC86" name="response.logLevel" typeRef="string" />
+      <annotation name="Annotations" />
+      <rule id="_60A12CC4-1F91-4688-8BA6-2CE78EFF2A4F">
+        <inputEntry id="_73E168D7-798C-42DE-87F9-90C4B43DDB18">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_40E0C432-BBE8-47FA-AD0F-396CE932E641">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_D1A198CB-A8BC-4767-B886-97D990413A56">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_373CB836-9531-4A5D-9283-662515C42A8C">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_3BD03149-981F-4621-9143-2496B01030EF">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_744DA8E5-AC75-4280-99BA-4B6FFC123084" expressionLanguage="https://www.omg.org/spec/DMN/20240513/FEEL/">
+          <text></text>
+        </inputEntry>
+        <inputEntry id="_3DCB8058-EC0A-4052-AA68-DA365F95355C">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_07BAF2B3-5965-42C7-9546-DF779A29E1B4">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_E7611A3E-6B36-474C-A0EE-7F320BA28C52">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_6BC0A825-F927-4785-A915-3E73A695D6F1">
+          <text>!=2004</text>
+        </inputEntry>
+        <inputEntry id="_06DE9D77-C0DE-46BA-BE4E-1348D6A30828">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_BAF3DB6A-896D-4EC0-9959-AE75D3440372">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_C73F3DCB-8AB0-46B8-BBF4-0F1420916234">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_DCE3E63D-AE15-4D9B-A342-55EDAF6ADD3C">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_7C30BAA7-72E5-4787-B275-649859C80809">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_F2EDBDB0-32F8-4E71-A531-A1F6134DACB6">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_237FC28F-41BF-413E-99DE-D3288DEFE9D1">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_2F9D71E6-2AD1-4481-9735-0E8496870728">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_EED32C8D-ED29-4E3B-A535-5504C61942EA">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_28A4323B-9324-4331-97AC-413D3324A4F4">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_5B5E533D-F68E-4997-9EA5-72E649106872">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_D9BFB753-1188-412A-BF70-17366841021F">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_0F589B98-6B0F-4935-8EEA-689B45D2F052">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_83C79F09-44D4-4CA1-8D06-7577A4772471">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_FCED55AE-A954-4CC0-81F3-82F990D32114">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_5B882902-65ED-4C92-A335-8B3712B7313D">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_463F1467-794A-45AC-AAC2-DA2915396C1E">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_611081DD-9E9A-48E2-874F-BE7F8F17216E">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_8A703483-7C64-4B96-B77C-85D8A26760F1">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_6CFDAF24-5E86-41CC-8435-840D048FF93B">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_33E33E15-74CF-4FC9-AAEA-33B1AB245B04">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_69A80D68-FFCE-4141-BA52-7B9820664AF2">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_0ED501F2-E960-491F-83CF-DEED5EB5B261">
+          <text>-</text>
+        </inputEntry>
+        <outputEntry id="_39DE91C3-16F2-408D-B91D-A398934162BF">
+          <text></text>
+        </outputEntry>
+        <outputEntry id="_574565E2-25B4-451F-949F-BBEB3A5034C0">
+          <text></text>
+        </outputEntry>
+        <outputEntry id="_FE4C583E-F0B9-4265-997E-B560F53BBBD4">
+          <text>true</text>
+        </outputEntry>
+        <outputEntry id="_0E52BC3B-0245-4B03-BFE6-B9B9141048C3">
+          <text></text>
+        </outputEntry>
+        <annotationEntry>
+          <text>//El mensaje recibido no es el esperado para esta tabla de decisión</text>
+        </annotationEntry>
+      </rule>
+      <rule id="_402132EA-C10D-4879-8EEB-FEC17D1D7221">
+        <inputEntry id="_09A65B61-9175-46BF-83E6-7AD8AD6D93E1">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_57F630EB-5D6E-4740-BA01-59E043AC3BCF">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_CBF157A0-BBB6-4D91-90E0-13492A3E90B8">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_5899478E-94C7-428A-B5AE-1C86F32B9BB4">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_3786BB3C-9501-4DF1-8740-06BB4BF488FA">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_F3EBAF9A-277F-4E0F-841A-2202903817BF">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_E592B04C-C507-4E6E-9E50-963510E2BB8A">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_3D4D599B-F781-4655-8123-E617193A509C">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_6E6475B0-1557-4EFA-8BF9-0EB9EFFE7482">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_86B8B53E-1ADD-417F-9CC5-7682D3A9611B">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_4A0F6997-8CB6-41FA-A48B-E8D742BCBDB3">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_1AC223B0-62B5-4DE3-AA89-280B0D37677F">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_72D259F4-81EC-4B10-A0E1-9F535FC39BD5">
+          <text>==3</text>
+        </inputEntry>
+        <inputEntry id="_C8E3EEC5-E11C-47CE-8978-E0E9E60B7EF3">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_140D2FBF-C5F6-4374-9D6D-82C2DF52023F">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_6EB6AB8F-2875-45DC-9684-097B8CC16784">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_93087283-3557-4FC9-875B-A77413487991">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_F2F40699-09DE-4308-AC0A-A175CC59EBB9">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_4C3D5B93-98C0-43BD-AB04-998D00860F74">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_E6E7B989-4A7E-4624-8299-66C629D95A23">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_87A3E7A5-24E9-41C3-B8F9-D522CC6E531E">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_0E6945AF-6DA3-44CE-8731-47FD8A2289E9">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_A557CC16-280E-4438-A81A-88F936EF5D32">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_6A0F4726-EEA9-4ABC-A2C6-8B74DA105389">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_BFAFDD6C-7DF6-4E7A-8FD2-0DC23FC07F78">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_B1E7826D-0D03-456A-857E-15E1884575DE">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_02545BEE-85CB-448F-BFA1-622621D0E278">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_49A38451-0607-44CF-9D45-DCD02C4D2E62">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_EF322C6B-0FD2-461B-9B39-E8AA3ACD993F">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_15B36C47-7471-4A5F-993A-788A2BA4E48C">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_C38FE00E-5413-4188-A281-65532C9FDDE3">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_0D2FB025-FAEB-414D-A6D9-DB397813EABD">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_5E50F6A8-76A2-4A0E-8DB3-09D30D1D9F2B">
+          <text>-</text>
+        </inputEntry>
+        <outputEntry id="_62D1A7A5-80F2-4A68-B910-CEC4A20270B5">
+          <text>df.actor.user.name</text>
+        </outputEntry>
+        <outputEntry id="_FA181D94-0450-4C21-AB4F-C54F2AF72248">
+          <text>df.activity_id</text>
+        </outputEntry>
+        <outputEntry id="_2283B0FA-C0EF-41AA-9B6C-6F444BBB8C39">
+          <text>false</text>
+        </outputEntry>
+        <outputEntry id="_BA4843CA-FF7C-48FB-B879-4EA3B40EADB0">
+          <text>&quot;NORMAL&quot;</text>
+        </outputEntry>
+        <annotationEntry>
+          <text>//Se propone cerrar el estudio</text>
+        </annotationEntry>
+      </rule>
+      <rule id="_DFCB21C1-5F6F-4A7F-B0E9-5EABD1469E59">
+        <inputEntry id="_0ABD05F8-B5D3-4597-9946-FC796B1061B2">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_73AD136E-F70C-4223-9263-330248C2C6C0">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_3C5B3BE9-07DD-412B-BE1F-84E86845854B">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_12D76F5F-A242-4A0E-8B63-C23C6F68F720">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_96B85D02-7B12-4A80-9BB3-B0DAE3B781C0">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_C3B5C042-CBD3-48C9-A0D7-DFB7C0EB1F78">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_8B246987-1F6E-4CC3-B8CC-891F777984A1">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_E41B5ECF-3451-461D-A403-11990F4215F1">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_F7D3BBDE-1270-4DC0-9347-D0FB3BFBBA27">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_0DA2C3D3-955F-4330-9EAC-D1352094C19A">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_E6272E49-A69B-410F-B27F-5FF923DA7A45">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_ED1B6728-2961-46DD-BC42-C9F87AE17A51">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_5500B3C9-8A98-447F-AC01-A08C73E66F02">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_522EBA88-54E5-47B5-A74E-35C08ACAB5D8">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_67D941AC-A87C-4E1A-8576-1DD062BC7C78">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_508AC88E-AC2F-4FC9-A5F6-15CB6D7CB34D">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_20ED79C5-98FD-48E1-A068-EA865B0DBF06">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_AB11A02C-43F5-45DC-B83C-61461253F078">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_BE7B9519-2F5D-45C0-8752-089406B292CE">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_8F47FE1A-8F86-4CA9-B82B-09ED36136B4A">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_63EC99C0-A4A6-4259-B5EB-4C2A98E19F01">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_23286502-2DB1-4AE7-9F40-00000C32CF33">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_8FCFA263-8C9B-4280-B9F3-4B28FE0DEA68">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_FD15A58F-B722-4F48-A6F9-0B58F4FA2BF1">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_7679A523-F1C2-4D04-ABAE-3E1CB8780116">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_602606E0-47E4-4010-AF9D-CA98663DF41B">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_6389943E-67A5-44CA-B1DF-CBB898B8F095">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_7E0590F0-D833-4AF6-8CF0-78C5B7A1EB9C">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_7D3C83E7-AD6C-41F6-BE60-18B3F2BEF7D1">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_3297365C-927D-4A7B-B4F3-DB60EF511E51">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_03CA5DB6-6208-47A0-8E1D-190B156F6E74">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_E7B04CE2-C31A-426F-9F43-AF1D40BF2DB0">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_313D9646-0677-4D12-890A-8C98641A6AF7">
+          <text>&lt;50</text>
+        </inputEntry>
+        <outputEntry id="_CF92430A-B19A-4A01-82CD-36958727A91F">
+          <text>df.actor.user.name</text>
+        </outputEntry>
+        <outputEntry id="_2B215F31-3939-41B3-A16D-49A76641E5B5">
+          <text>df.activity_id</text>
+        </outputEntry>
+        <outputEntry id="_C92FF0E0-5D20-4C55-9EE7-EC34A547E3F2">
+          <text>false</text>
+        </outputEntry>
+        <outputEntry id="_A6D8CE29-DF16-4EE5-A349-E30D804A7449">
+          <text>&quot;MEDIUM&quot;</text>
+        </outputEntry>
+        <annotationEntry>
+          <text></text>
+        </annotationEntry>
+      </rule>
+      <rule id="_110A412A-5CF3-4CF4-B794-80DFA9E6E432">
+        <inputEntry id="_97761007-EA34-40D4-B18D-5533B70D2DA4">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_336FE513-962D-48C7-B6F1-204DA7E3924B">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_998AE5E2-9CFE-4A52-B243-9FC80EDCEEC9">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_B2C479EA-4E06-4091-891D-A97804B52ABF">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_C076E62A-1E9B-41C4-94D9-BFF620E15D62">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_350B1392-EAC0-4B17-94B5-60375D4A7474">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_4FB998F3-BD36-479D-8985-2727F0C829B3">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_A973D719-C7D4-4914-8BBD-40BECF209889">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_71F395BA-EB5D-48F8-89D7-0012F4C01913">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_76A517A4-7A4E-43FC-943A-D6D400B7B55F">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_D052A899-3C45-4BA8-B23C-0AC756D08DF0">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_2A09AAB7-6649-4361-8447-B031D8FD17D9">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_176B05E2-493A-40C5-B0E2-47E0C348ADE7">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_5DBB94CA-2096-497A-8247-12233AEC285F">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_F3037569-F04F-4C7F-8A56-BEEFA46218A1">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_9C6EF4DA-6AA9-4BFC-9090-DEC36E13DEC2">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_45435777-AA3C-41D6-AE81-F003EAE3A0E3">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_07E77013-223F-484C-B039-F4EB9FC14E71">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_3CDDF191-ED55-480C-A836-AD41F83A9FBB">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_CE1A923C-4D40-4669-BF49-EEFA0ACE16B9">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_16F85382-BF48-4727-862D-6AED4D87C738">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_8A801D33-01DC-40FD-B7B0-8EF65D58D292">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_2F2FC395-146A-472C-8C47-C1EBFBE0F33B">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_9AA249A8-673D-4938-ABC7-27865BCC88AC">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_2212C5FF-53E4-4F5E-A887-CCED6FD4AB4E">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_B028E747-1735-4425-9232-6837E4892A2A">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_0D206585-F94E-401A-A8F8-81608BB1B84D">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_0E481397-539B-40EF-9C64-0FDB6298F217">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_09F9F0ED-B119-434C-ACCA-F97C0B971641">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_18681D2B-9B3A-482C-988E-C3F79BF0F7D6">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_D2013A96-0AA1-4199-8790-2C95EBA7066F">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_200AFEDB-F241-4FD6-B1D8-D69F4F3F3FCC">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_DE4C60DC-E1C5-4E7D-94F7-EF5B51F7CCB9">
+          <text>&gt;=50</text>
+        </inputEntry>
+        <outputEntry id="_A3A225A6-75A2-4E31-9F36-31F0B845CC3D">
+          <text>df.actor.user.name</text>
+        </outputEntry>
+        <outputEntry id="_D2E16926-5EE6-4370-B424-3819D6D0CDA5">
+          <text>df.activity_id</text>
+        </outputEntry>
+        <outputEntry id="_553C684B-E108-42A4-A637-2C2FCCED914B">
+          <text>false</text>
+        </outputEntry>
+        <outputEntry id="_813CB84C-3A19-4C1C-BA01-9CE00378FD6F">
+          <text>&quot;HIGH&quot;</text>
+        </outputEntry>
+        <annotationEntry>
+          <text></text>
+        </annotationEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <inputData name="df" id="_66FECF42-6CA8-40FF-A6EF-5300D3652CC8">
+    <variable name="df" id="_78C6C3B1-E521-4349-BF87-0EF91871C691" typeRef="DetectionFinding" />
+  </inputData>
+  <dmndi:DMNDI>
+    <dmndi:DMNDiagram id="_2B917DC8-A9B9-4CC1-8459-76B5823D984F" name="Default DRD" useAlternativeInputDataShape="false">
+      <di:extension>
+        <kie:ComponentsWidthsExtension>
+          <kie:ComponentWidths dmnElementRef="_52E78C1E-C883-4FC0-9F3B-DCF3DEFC457D">
+            <kie:width>60</kie:width>
+            <kie:width>100</kie:width>
+            <kie:width>118</kie:width>
+            <kie:width>118</kie:width>
+            <kie:width>118</kie:width>
+            <kie:width>118</kie:width>
+            <kie:width>118</kie:width>
+            <kie:width>118</kie:width>
+            <kie:width>118</kie:width>
+            <kie:width>118</kie:width>
+            <kie:width>118</kie:width>
+            <kie:width>118</kie:width>
+            <kie:width>118</kie:width>
+            <kie:width>118</kie:width>
+            <kie:width>154</kie:width>
+            <kie:width>148</kie:width>
+            <kie:width>154</kie:width>
+            <kie:width>123</kie:width>
+            <kie:width>129</kie:width>
+            <kie:width>148</kie:width>
+            <kie:width>123</kie:width>
+            <kie:width>129</kie:width>
+            <kie:width>197</kie:width>
+            <kie:width>197</kie:width>
+            <kie:width>216</kie:width>
+            <kie:width>197</kie:width>
+            <kie:width>203</kie:width>
+            <kie:width>209</kie:width>
+            <kie:width>191</kie:width>
+            <kie:width>142</kie:width>
+            <kie:width>148</kie:width>
+            <kie:width>135</kie:width>
+            <kie:width>148</kie:width>
+            <kie:width>118</kie:width>
+            <kie:width>100</kie:width>
+            <kie:width>100</kie:width>
+            <kie:width>100</kie:width>
+            <kie:width>100</kie:width>
+            <kie:width>240</kie:width>
+          </kie:ComponentWidths>
+        </kie:ComponentsWidthsExtension>
+      </di:extension>
+      <dmndi:DMNShape id="_698725F5-4EEE-4DE0-8318-64770BCACD54" dmnElementRef="_66FECF42-6CA8-40FF-A6EF-5300D3652CC8" isCollapsed="false" isListedInputData="false">
+        <dc:Bounds x="100" y="300" width="160" height="80" />
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="_814EE5B1-616A-476B-A07A-ACBB38BCDEC8" dmnElementRef="_F4286508-527D-4EE4-AAC9-35BC82D9CF78" isCollapsed="false" isListedInputData="false">
+        <dc:Bounds x="100" y="100" width="160" height="80" />
+      </dmndi:DMNShape>
+      <dmndi:DMNEdge id="_0FB90D37-9D7E-4CB3-8F7E-4C94FA60CCAB-AUTO-TARGET" dmnElementRef="_207BB858-2644-488A-9D15-B44D173D4E38" sourceElement="_698725F5-4EEE-4DE0-8318-64770BCACD54" targetElement="_814EE5B1-616A-476B-A07A-ACBB38BCDEC8">
+        <di:waypoint x="180" y="340" />
+        <di:waypoint x="180" y="140" />
+      </dmndi:DMNEdge>
+    </dmndi:DMNDiagram>
+  </dmndi:DMNDI>
+</definitions>
