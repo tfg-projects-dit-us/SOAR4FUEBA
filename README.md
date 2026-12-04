@@ -185,6 +185,112 @@ Algunas consecuencias prácticas:
 
 Más detalles sobre OCSF en el proyecto en [ocsf.md](ocsf.md).
 
+## Cliente Velociraptor
+
+[VelociraptorClient](src/main/java/us/dit/ueba/soar/services/wih/VelociraptorClient.java) será la implementación de tareas de servicio de los procesos que actúan sobre los equipos a través de un servidor [Velociraptor](https://docs.velociraptor.app/). Por ejemplo, para cambiar el nivel de log de un usuario. Velociraptor ofrece una API **gRPC** para automatizar el servidor, con la que se lanzan consultas VQL. El cliente Java de esa API (los *stubs* o clases proxy) se genera a partir de su definición de interfaz.
+
+### Definición de la interfaz
+
+- **En el proyecto:** [src/main/proto/api.proto](src/main/proto/api.proto). Es un subconjunto del fichero oficial que contiene solo los mensajes y RPCs que usa el cliente.
+- **Definición oficial:** [api/proto/api.proto en el repositorio de Velociraptor](https://github.com/Velocidex/velociraptor/blob/master/api/proto/api.proto).
+- **Documentación de la API de Velociraptor:** [Server API](https://docs.velociraptor.app/docs/server_automation/server_api/).
+
+Al modificar `api.proto` hay que respetar dos cosas:
+
+- **El `package` (`proto`) y el nombre del servicio (`API`) deben ser los del fichero oficial.** Forman parte de la ruta de cada llamada (`/proto.API/Query`). Si no coinciden, el servidor responde `UNIMPLEMENTED`. El paquete Java se elige con `option java_package` (`us.dit.ueba.soar.velociraptor.proto`), sin tocar el `package`.
+- **Los números de campo (`= 1`, `= 2`...) deben coincidir con los oficiales**, porque son lo que viaja por la red. Se pueden quitar mensajes, campos o RPCs que no se usen, pero no renumerarlos.
+
+El servicio expone tres RPCs:
+
+| RPC | Petición → respuesta | Uso |
+|---|---|---|
+| `Query` | `VQLCollectorArgs` → *stream* de `VQLResponse` | Lanza una o varias consultas VQL. El servidor devuelve las filas por lotes, en JSON, en el campo `Response` de cada `VQLResponse`, y sus mensajes de log en `log` |
+| `VFSGetBuffer` | `VFSFileBuffer` → `VFSFileBuffer` | Lee un fragmento de un fichero del VFS de un cliente |
+| `PushEvents` | `PushEventRequest` → `Empty` | Envía eventos (JSONL) a un artefacto del servidor |
+
+### Generación de las clases (no hay que ejecutar nada a mano)
+
+Como con los POJOs de OCSF, las clases se generan en cada build durante la fase `generate-sources`. Lo hace el plugin [protobuf-maven-plugin](https://www.xolstice.org/protobuf-maven-plugin/) del [pom.xml](pom.xml), que procesa todos los `.proto` de `src/main/proto/`:
+
+1. Descarga el compilador `protoc` y el plugin `protoc-gen-grpc-java` adecuados para el sistema operativo. La extensión `os-maven-plugin` detecta el sistema operativo.
+2. El goal `compile` genera las clases de los mensajes en `target/generated-sources/protobuf/java`.
+3. El goal `compile-custom` genera los stubs del servicio en `target/generated-sources/protobuf/grpc-java`.
+
+Comandos útiles:
+
+```sh
+# Generar solo las clases (mensajes y stubs), sin compilar el resto
+mvn generate-sources
+
+# Generar y compilar
+mvn compile
+```
+
+¡¡OJO, igual que las de OCSF, estas clases están en `target` y no en el código fuente, porque se generan en cada build!! Si el IDE no las reconoce, ejecuta `mvn compile` y recarga el proyecto. En VS Code: *Java: Clean Java Language Server Workspace*.
+
+### Clases generadas
+
+Todas están en el paquete `us.dit.ueba.soar.velociraptor.proto`:
+
+| Clase | Qué es |
+|---|---|
+| `APIGrpc` | Punto de entrada del cliente. Crea los stubs: `newBlockingStub(channel)` (síncrono; `query(...)` devuelve un `Iterator<VQLResponse>`), `newStub(channel)` (asíncrono, con `StreamObserver`) y `newFutureStub(channel)` (no admite RPCs con *stream*, como `Query`). `APIGrpc.SERVICE_NAME` vale `proto.API` |
+| `VQLCollectorArgs`, `VQLRequest`, `VQLEnv` | Petición de `Query`: consultas VQL, variables de entorno, límites y *timeout* |
+| `VQLResponse`, `VQLTypeMap` | Cada lote de resultados de `Query`: filas en JSON, columnas, tipos y log |
+| `VFSFileBuffer` | Petición y respuesta de `VFSGetBuffer` |
+| `PushEventRequest` | Petición de `PushEvents` |
+| `*OrBuilder` | Interfaces de solo lectura comunes a cada mensaje y su `Builder` |
+| `Api` | Descriptor del fichero `api.proto`. Normalmente no se usa directamente |
+
+Los mensajes son inmutables y se crean con su *builder*:
+
+```java
+VQLCollectorArgs args = VQLCollectorArgs.newBuilder()
+        .addQuery(VQLRequest.newBuilder().setName("soar").setVQL("SELECT * FROM info()"))
+        .setTimeout(30)
+        .build();
+APIGrpc.newBlockingStub(channel).withDeadlineAfter(60, TimeUnit.SECONDS).query(args)
+        .forEachRemaining(r -> System.out.println(r.getResponse()));
+```
+
+Más información sobre el código Java que genera gRPC en [gRPC Java: Basics tutorial](https://grpc.io/docs/languages/java/basics/).
+
+### Versiones de gRPC y protobuf
+
+El BOM de Kogito ya gestiona las librerías de gRPC (`grpc-netty-shaded`, `grpc-protobuf`, `grpc-stub`) y `protobuf-java`, así que en el pom se declaran sin versión. Las propiedades `grpc.version` y `protobuf.version` del pom solo fijan las versiones de `protoc` y de `protoc-gen-grpc-java`, y **deben coincidir con las del BOM**, porque el código generado tiene que corresponder con las librerías que se usan en ejecución. Al actualizar Kogito hay que comprobarlas:
+
+```sh
+mvn help:effective-pom -Doutput=effective-pom.xml
+# buscar io.grpc y com.google.protobuf en effective-pom.xml
+```
+
+### Conexión con el servidor
+
+La API gRPC de Velociraptor exige TLS mutuo (mTLS), con un certificado de cliente emitido por el propio servidor. Para obtenerlo, en el servidor:
+
+```sh
+velociraptor --config server.config.yaml config api_client --name soar --role administrator api.config.yaml
+```
+
+El fichero `api.config.yaml` contiene la CA (`ca_certificate`), el certificado y la clave del cliente (`client_cert`, `client_private_key`) y la dirección de la API (`api_connection_string`, puerto 8001 por defecto). Para usarlos desde Java:
+
+- Guarda cada uno en un fichero PEM. **No los subas a git.**
+- Netty necesita la clave en formato PKCS#8, y Velociraptor la genera en PKCS#1 (`BEGIN RSA PRIVATE KEY`). Para convertirla: `openssl pkcs8 -topk8 -nocrypt -in client.key -out client.pk8.key`.
+- El certificado del servidor está emitido para el nombre `VelociraptorServer`, no para su host. Por eso el canal debe usar `overrideAuthority("VelociraptorServer")`.
+
+Las rutas de los PEM y la dirección se configuran en `application.properties` (`velociraptor.api.*`, o con las variables de entorno `VELOCIRAPTOR_API_ADDRESS`, `VELOCIRAPTOR_CA_CERT`, `VELOCIRAPTOR_CLIENT_CERT` y `VELOCIRAPTOR_CLIENT_KEY`). Si falta algún certificado, el cliente no se conecta y solo escribe en el log la VQL que habría enviado. Así se pueden ejecutar los procesos y los tests sin servidor.
+
+### Qué hace el cliente
+
+`VelociraptorClient.changeLogLevel4User(level, user)` modifica la tabla de monitorización de clientes del servidor para el artefacto de eventos `velociraptor.artifact` (por defecto `Custom.Linux.Events.LogonLogoff`):
+
+| `level` | VQL enviada | Efecto |
+|---|---|---|
+| `OFF`, `NONE` o vacío | `rm_client_monitoring(artifact=Artifact)` | Los endpoints dejan de ejecutar el artefacto |
+| Cualquier otro valor | `add_client_monitoring(artifact=Artifact, parameters=dict(TargetUser=TargetUser, LogLevel=LogLevel))` | Despliega el artefacto con ese usuario y nivel |
+
+El usuario y el nivel viajan como variables (`env` de `VQLCollectorArgs`), no concatenados en el texto de la VQL. El artefacto tiene que declarar los parámetros `TargetUser` y `LogLevel`, y la API client necesita el permiso `COLLECT_CLIENT`.
+
 ## Pruebas
 
 La versión inicial, generada a través del arquetipo incluye algunos procesos de test que permiten verificar si la aplicación funciona adecuadamente, por ahora se han manenido
