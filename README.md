@@ -219,16 +219,29 @@ Puede usar alguna herramienta para la visualización de OpenAPI de forma más se
 
 Se pueden crear clientes para interaccionar con el servicio usando esta definición OpenAPI
 
-## Estado actual (2/12/2026)
+## Estado actual (4/12/2026)
 Actualmente el proyecto presenta el adamiaje para desarrollar los procesos de interés y que estos reaccionen a eventos cloud que porten mensajes ocsf, pudiendo luego convertirlos a pojos fácilmente manejables.
 
 Se ha creado un proceso demo, mostrado en la figura, que se instancia al recibir un tipo de mensaje ocsf específico (en este caso un DetectionFinding).
 
-![Proceso demo gestion-incidente](resources/procesodemo.png)
+![Proceso demo gestion-incidente con decisión](resources/procesodemo2.png)
 
-El proceso recibe el mensaje como el POJO Detection Finding. LogsService simplemente valida el mensaje y muestra algunos campos.
+* El proceso recibe el mensaje como el POJO Detection Finding.
+
+* Decisiones detection enlaza con un DMN ejemplo que tiene una tabla de decisión que incluye la mayoría de los campos de interés de detection finding, es sólo una demo para ver el potencial.
+
+* Trace llama a ProcessLogger y muestra por pantalla algunas variables del proceso para verificar que la decisión ha funcionado
+
+* Ajustar Logs llama a LogsService y simplemente muestra algunos campos. Aquí en esta tarea es donde habrá que conectar el productor openc2 (o directamente el cliente grpc de velociraptor en las primeras pruebas)
+
+* Se crea una tarea humana de revisión, que se "recreará" mientras que no se elija la opción de inicidencia resuelta
 
 Una sencilla interfaz gráfica permite ejecutar las tareas humanas que se generan durante el proceso.
+
+También está disponible un proceso más sencillo que no incluye tabla de decisión
+![Proceso demo gestion-incidente con decisión](resources/procesodemo.png)
+
+Con la variable de configuración ```soar.procesos.activos``` de application properties se puede decidir qué procesos están disponibles, por ejemplo con ```soar.procesos.activos=gestion_incidente_v2``` solamente el proceso gestion_incidente_v2 está disponible
 
 ## Pendiente
 

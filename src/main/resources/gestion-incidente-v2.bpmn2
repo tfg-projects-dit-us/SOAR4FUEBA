@@ -6,14 +6,21 @@
   <itemDefinition id="_B339AF8C-C62D-4705-9AB3-43A1C252E917" structureRef="us.dit.ueba.soar.ocsf.DetectionFinding" />
   <itemDefinition id="_AjustarLogs_InMessageType" structureRef="" />
   <itemDefinition id="_691C2417-30D6-4D5A-9E8C-08082A70A092" structureRef="Integer" />
+  <itemDefinition id="_Trace_InMessageType" structureRef="" />
   <message id="_3DFA9E6F-F7BC-4F60-A1F8-30802F9E4908" itemRef="_B339AF8C-C62D-4705-9AB3-43A1C252E917" name="detectionfinding" />
   <message id="_AjustarLogs_InMessage" itemRef="_AjustarLogs_InMessageType" />
+  <message id="_FF71FBB2-38FF-4FE1-9249-E54A7A22E517" itemRef="_Trace_InMessageType" />
   <interface id="_E1A72D96-A760-4C61-B39F-0E39F71C912E" name="us.dit.ueba.soar.services.wih.LogsService">
     <operation id="_LogsService_ajustarLogs_ServiceOperation" name="ajustarLogs" implementationRef="ajustarLogs">
       <inMessageRef>_AjustarLogs_InMessage</inMessageRef>
     </operation>
   </interface>
-  <process id="gestion_incidente" name="gestion-incidente" drools:packageName="us.dit.ueba.soar" drools:version="1.0" isExecutable="true" processType="Public">
+  <interface id="_B52F87E1-37D4-4885-958B-D996947B201F" name="us.dit.ueba.soar.services.wih.ProcessLogger">
+    <operation id="_D153FBF2-E30D-491C-A078-F0ECF033A43C" name="processVariables" implementationRef="processVariables">
+      <inMessageRef>_FF71FBB2-38FF-4FE1-9249-E54A7A22E517</inMessageRef>
+    </operation>
+  </interface>
+  <process id="gestion_incidente_v2" name="gestion-incidente-v2" drools:packageName="us.dit.ueba.soar" drools:version="1.0" isExecutable="true" processType="Public">
     <extensionElements>
       <drools:import name="us.dit.ueba.soar.ocsf.DetectionFinding" />
     </extensionElements>
@@ -41,10 +48,14 @@
       <incoming>_C8566A12-A9F8-4FA1-A5CF-4E8C927999FA</incoming>
       <outgoing>_17C3F881-2191-4CDC-A533-74410D2FF308</outgoing>
       <outgoing>_94B79310-9C23-4015-886D-41DF5E468A72</outgoing>
+      <outgoing>_6A722259-5B56-4F81-92D4-7DE7AD953EA9</outgoing>
+      <outgoing>_3C741FA6-389D-425D-93B6-E02F2D569C51</outgoing>
     </exclusiveGateway>
     <exclusiveGateway id="_C1CBCC08-D56F-4299-B0A8-7C964D0D761E" gatewayDirection="Converging">
       <incoming>_17C3F881-2191-4CDC-A533-74410D2FF308</incoming>
       <incoming>_92ADB633-A9D1-470D-8B52-672CA019EC6B</incoming>
+      <incoming>_6A722259-5B56-4F81-92D4-7DE7AD953EA9</incoming>
+      <incoming>_3C741FA6-389D-425D-93B6-E02F2D569C51</incoming>
       <outgoing>_BD5BFB38-AAAF-4CE7-8330-3AEBDD323515</outgoing>
     </exclusiveGateway>
     <userTask id="_39EFA312-6BD5-4A06-8B89-2C0C5087279B" name="Revisar-incidencia">
@@ -98,6 +109,39 @@
         <targetRef>_36895BE1-80E4-4405-B232-16FC0F7783A8</targetRef>
       </dataOutputAssociation>
     </userTask>
+    <serviceTask id="_A11E370F-E3C8-4629-80B7-4880EB709179" name="Trace" implementation="Java" operationRef="_D153FBF2-E30D-491C-A078-F0ECF033A43C" drools:serviceimplementation="Java" drools:serviceinterface="us.dit.ueba.soar.services.wih.ProcessLogger" drools:serviceoperation="processVariables">
+      <incoming>_948E6E1F-E29A-4D07-A7B5-3F76E40F7492</incoming>
+      <outgoing>_94DA4D52-D613-4D65-B4CB-44D8EDFDE999</outgoing>
+      <ioSpecification id="_9B1CC60E-8565-49FA-845D-036C57831A5D">
+        <dataInput id="_ACC1BA51-A6DA-43CE-8436-5FB264056AD6" name="user" drools:dtype="String" itemSubjectRef="incidenciaType" />
+        <dataInput id="_C0F14EF4-8950-48BE-AE6C-25AE78E2130B" name="lifeCycle" drools:dtype="Integer" itemSubjectRef="_691C2417-30D6-4D5A-9E8C-08082A70A092" />
+        <dataInput id="_87DDD32D-47A4-4F46-80FC-964367A23C1C" name="level" drools:dtype="String" itemSubjectRef="incidenciaType" />
+        <dataInput id="_69F8FFA1-DB63-4EF3-8566-F85A4B00BAA8" name="incidencia" drools:dtype="us.dit.ueba.soar.ocsf.DetectionFinding" itemSubjectRef="_B339AF8C-C62D-4705-9AB3-43A1C252E917" />
+        <inputSet id="_6D851946-3A06-4458-8EC2-02D6020CD5A9">
+          <dataInputRefs>_ACC1BA51-A6DA-43CE-8436-5FB264056AD6</dataInputRefs>
+          <dataInputRefs>_C0F14EF4-8950-48BE-AE6C-25AE78E2130B</dataInputRefs>
+          <dataInputRefs>_87DDD32D-47A4-4F46-80FC-964367A23C1C</dataInputRefs>
+          <dataInputRefs>_69F8FFA1-DB63-4EF3-8566-F85A4B00BAA8</dataInputRefs>
+        </inputSet>
+        <outputSet id="_CB575E0F-FB5E-4E1D-9BD4-EC744E9E065D" />
+      </ioSpecification>
+      <dataInputAssociation id="_491C19AB-03F3-4A15-9410-9A3A35C2C4E0">
+        <sourceRef>_8B197D26-0DC5-4A67-A81A-530719BA7400</sourceRef>
+        <targetRef>_ACC1BA51-A6DA-43CE-8436-5FB264056AD6</targetRef>
+      </dataInputAssociation>
+      <dataInputAssociation id="_737B591A-1B39-4C2A-9FF0-D37BAA441FF1">
+        <sourceRef>_856C8AED-602C-475B-9BC9-6E784F805C1A</sourceRef>
+        <targetRef>_C0F14EF4-8950-48BE-AE6C-25AE78E2130B</targetRef>
+      </dataInputAssociation>
+      <dataInputAssociation id="_65E17E92-E17D-4170-A3A2-865D4E50DE6A">
+        <sourceRef>_C4DF1F3F-06A9-4F2E-8C59-EC7B4068D3EA</sourceRef>
+        <targetRef>_87DDD32D-47A4-4F46-80FC-964367A23C1C</targetRef>
+      </dataInputAssociation>
+      <dataInputAssociation id="_275C74E3-9657-4130-82C8-FF345B1AD87C">
+        <sourceRef>_7E4C2B1A-5D3F-4A8E-9C6B-2F1D0E9A8B7C</sourceRef>
+        <targetRef>_69F8FFA1-DB63-4EF3-8566-F85A4B00BAA8</targetRef>
+      </dataInputAssociation>
+    </serviceTask>
     <serviceTask id="_5526E417-2590-4FBE-8BE4-3A1CCF44C039" name="Reajustar Logs" implementation="Java" operationRef="_LogsService_ajustarLogs_ServiceOperation" drools:serviceimplementation="Java" drools:serviceinterface="us.dit.ueba.soar.services.wih.LogsService" drools:serviceoperation="ajustarLogs">
       <incoming>_94B79310-9C23-4015-886D-41DF5E468A72</incoming>
       <outgoing>_5E271B0A-46A4-4EFD-A09E-2399E47819BA</outgoing>
@@ -122,7 +166,7 @@
     <serviceTask id="_A6E9756B-C2B8-4EE4-A323-63446689071F" name="Ajustar logs" implementation="Java" operationRef="_LogsService_ajustarLogs_ServiceOperation" drools:serviceimplementation="Java" drools:serviceinterface="us.dit.ueba.soar.services.wih.LogsService" drools:serviceoperation="ajustarLogs">
       <extensionElements>
         <drools:onEntry-script scriptFormat="http://www.java.com/java">
-          <drools:script>kcontext.setVariable(&quot;level&quot;,&quot;uno&quot;);</drools:script>
+          <drools:script></drools:script>
         </drools:onEntry-script>
         <drools:onExit-script scriptFormat="">
           <drools:script></drools:script>
@@ -130,6 +174,7 @@
       </extensionElements>
       <incoming>_28799762-18A3-4E64-9411-DFCAEC59DFC7</incoming>
       <incoming>_3D87A7C1-D9CE-4EA3-9800-AEEC7F4D0AB4</incoming>
+      <incoming>_94DA4D52-D613-4D65-B4CB-44D8EDFDE999</incoming>
       <outgoing>_92ADB633-A9D1-470D-8B52-672CA019EC6B</outgoing>
       <ioSpecification id="_C12A5620-CEA7-43EF-BD87-844D9CE34E21">
         <dataInput id="_685FF94D-CBB2-4BC7-B4F9-EEBF0EB125FC" name="level" drools:dtype="String" itemSubjectRef="incidenciaType" />
@@ -152,99 +197,101 @@
     <businessRuleTask id="_1D205E21-C76C-4F4F-8445-E05FB50664A3" name="Decisiones detection" implementation="http://www.jboss.org/drools/dmn">
       <incoming>_AE050EE0-4EE6-4879-B936-A2593B9459AB</incoming>
       <outgoing>_3D87A7C1-D9CE-4EA3-9800-AEEC7F4D0AB4</outgoing>
-      <ioSpecification id="_22C672AD-2E50-45F5-AC7C-18098E754261">
-        <dataInput id="_BCA45F66-3020-4229-ACF5-90DDC9D07B5A" name="model" drools:dtype="String" itemSubjectRef="incidenciaType" />
-        <dataInput id="_0B806DFE-656D-4D9F-9C1E-845B8EEB57E5" name="fileName" drools:dtype="String" itemSubjectRef="incidenciaType" />
-        <dataInput id="_F53C7F1F-38B9-4496-89DB-B714D7B4C2F6" name="namespace" drools:dtype="String" itemSubjectRef="incidenciaType" />
-        <dataInput id="_E85B8F37-78AD-467B-899F-C2DC1BE263A9" name="df" drools:dtype="us.dit.ueba.soar.ocsf.DetectionFinding" itemSubjectRef="_B339AF8C-C62D-4705-9AB3-43A1C252E917" />
-        <dataOutput name="resultado.logLevel" id="_87F5E20A-F01C-4359-ABC6-7DC6C5C96C3F" drools:dtype="String" itemSubjectRef="incidenciaType" />
-        <dataOutput name="resultado.user" id="_45DE784D-4A03-4FC3-943B-20D1F09D50D6" drools:dtype="String" itemSubjectRef="incidenciaType" />
-        <dataOutput name="resultado.lifeCycle" id="_99BD01FE-E376-4FAB-845B-851574F95F3E" drools:dtype="Integer" itemSubjectRef="_691C2417-30D6-4D5A-9E8C-08082A70A092" />
-        <inputSet id="_26585C79-E014-41C5-8C62-7DD531AB41A2">
-          <dataInputRefs>_BCA45F66-3020-4229-ACF5-90DDC9D07B5A</dataInputRefs>
-          <dataInputRefs>_0B806DFE-656D-4D9F-9C1E-845B8EEB57E5</dataInputRefs>
-          <dataInputRefs>_F53C7F1F-38B9-4496-89DB-B714D7B4C2F6</dataInputRefs>
-          <dataInputRefs>_E85B8F37-78AD-467B-899F-C2DC1BE263A9</dataInputRefs>
+      <outgoing>_948E6E1F-E29A-4D07-A7B5-3F76E40F7492</outgoing>
+      <ioSpecification id="_8B9AE5D7-FCFD-4019-9C3A-DDD33AE536A1">
+        <dataInput id="_109EB591-F0BE-442F-B2CD-C38DD12E26EF" name="model" drools:dtype="String" itemSubjectRef="incidenciaType" />
+        <dataInput id="_931957F8-9832-4108-B717-83B9EADF92A6" name="fileName" drools:dtype="String" itemSubjectRef="incidenciaType" />
+        <dataInput id="_C5C53CC5-3CF1-4472-B893-71B5E4E9B248" name="namespace" drools:dtype="String" itemSubjectRef="incidenciaType" />
+        <dataInput id="_01F0D821-C0A1-45B3-8C51-D57A3E923ACD" name="df" drools:dtype="us.dit.ueba.soar.ocsf.DetectionFinding" itemSubjectRef="_B339AF8C-C62D-4705-9AB3-43A1C252E917" />
+        <dataOutput name="logLevel" id="_7CFDC08F-894E-417F-9B59-8028909A4B32" drools:dtype="String" itemSubjectRef="incidenciaType" />
+        <dataOutput name="user" id="_E7246511-6DBE-45B6-A50B-A96AC3BAC5FD" drools:dtype="String" itemSubjectRef="incidenciaType" />
+        <dataOutput name="lifeCycle" id="_F05AE8DD-57A9-422D-95EE-1A3DB66BC102" drools:dtype="Integer" itemSubjectRef="_691C2417-30D6-4D5A-9E8C-08082A70A092" />
+        <inputSet id="_FF5E7947-CF0E-42F1-9E25-A4BB224B6F99">
+          <dataInputRefs>_109EB591-F0BE-442F-B2CD-C38DD12E26EF</dataInputRefs>
+          <dataInputRefs>_931957F8-9832-4108-B717-83B9EADF92A6</dataInputRefs>
+          <dataInputRefs>_C5C53CC5-3CF1-4472-B893-71B5E4E9B248</dataInputRefs>
+          <dataInputRefs>_01F0D821-C0A1-45B3-8C51-D57A3E923ACD</dataInputRefs>
         </inputSet>
-        <outputSet id="_4005D1AA-D7C0-4CE5-9B95-C06A181F307E">
-          <dataOutputRefs>_87F5E20A-F01C-4359-ABC6-7DC6C5C96C3F</dataOutputRefs>
-          <dataOutputRefs>_45DE784D-4A03-4FC3-943B-20D1F09D50D6</dataOutputRefs>
-          <dataOutputRefs>_99BD01FE-E376-4FAB-845B-851574F95F3E</dataOutputRefs>
+        <outputSet id="_7BBD579A-0CF9-4FAB-AB10-354EFE2DF9D0">
+          <dataOutputRefs>_7CFDC08F-894E-417F-9B59-8028909A4B32</dataOutputRefs>
+          <dataOutputRefs>_E7246511-6DBE-45B6-A50B-A96AC3BAC5FD</dataOutputRefs>
+          <dataOutputRefs>_F05AE8DD-57A9-422D-95EE-1A3DB66BC102</dataOutputRefs>
         </outputSet>
       </ioSpecification>
-      <dataInputAssociation id="_35E595FF-D796-4E76-BF00-7CB9DCB4C1AB">
-        <targetRef>_BCA45F66-3020-4229-ACF5-90DDC9D07B5A</targetRef>
-        <assignment id="_888CE749-84CD-40F2-8D57-E7D7FB172209">
-          <from id="_30E17715-3157-4BD4-8C10-F859B3A3D448" xsi:type="tFormalExpression">DMN_2ACFE32E-F702-4D04-B4E5-A01C340B6448</from>
-          <to id="_DDE2FFD0-0738-4970-9F7F-381B62D27C06">_BCA45F66-3020-4229-ACF5-90DDC9D07B5A</to>
+      <dataInputAssociation id="_D3DF9996-84A6-4566-B819-E065C2F20501">
+        <targetRef>_109EB591-F0BE-442F-B2CD-C38DD12E26EF</targetRef>
+        <assignment id="_B703D0E0-E1B1-44E9-BFF7-52FB1BBF2107">
+          <from id="_7128B981-2C7D-46FB-9073-8EBB30A70043" xsi:type="tFormalExpression">DMN_2ACFE32E-F702-4D04-B4E5-A01C340B6448</from>
+          <to id="_3E0E08BB-7421-40D1-B306-EFE8906A22E0">_109EB591-F0BE-442F-B2CD-C38DD12E26EF</to>
         </assignment>
       </dataInputAssociation>
-      <dataInputAssociation id="_C2195180-1008-4366-B874-CF8FAE7252B5">
-        <targetRef>_0B806DFE-656D-4D9F-9C1E-845B8EEB57E5</targetRef>
-        <assignment id="_17E386C2-CCAB-447C-BB4C-F62E43B95DEC">
-          <from id="_883C1154-5006-4070-9C2B-1A305E26B36A" xsi:type="tFormalExpression">src/main/resources/detection-decision.dmn</from>
-          <to id="_BE3CF285-920E-46F8-8A34-0A36F96B74A2">_0B806DFE-656D-4D9F-9C1E-845B8EEB57E5</to>
+      <dataInputAssociation id="_B59B8583-3B6C-4923-8214-2B4CA2AECE0D">
+        <targetRef>_931957F8-9832-4108-B717-83B9EADF92A6</targetRef>
+        <assignment id="_F6A8B3CE-2416-4053-832D-79F9B8B654D4">
+          <from id="_6D1F4303-D338-456D-98BE-23B327E8F39C" xsi:type="tFormalExpression">src/main/resources/detection-decision.dmn</from>
+          <to id="_CDAB2CA9-071F-4DB8-8CF6-8BD74BD1E197">_931957F8-9832-4108-B717-83B9EADF92A6</to>
         </assignment>
       </dataInputAssociation>
-      <dataInputAssociation id="_4A9C629B-4BA4-4CBD-81AC-727488AB9123">
-        <targetRef>_F53C7F1F-38B9-4496-89DB-B714D7B4C2F6</targetRef>
-        <assignment id="_A7D66C5D-835D-485D-B026-1909B9DDC228">
-          <from id="_7BD24561-6E6A-478E-B586-87A652CA8EE1" xsi:type="tFormalExpression">https://kie.org/dmn/_4108DC7F-B8CF-4201-85A8-02A280358EB8</from>
-          <to id="_EA8D4023-A247-4A7F-ADB3-D0635BCC4987">_F53C7F1F-38B9-4496-89DB-B714D7B4C2F6</to>
+      <dataInputAssociation id="_84E7468B-7D83-4196-8556-58ABD25A6A1F">
+        <targetRef>_C5C53CC5-3CF1-4472-B893-71B5E4E9B248</targetRef>
+        <assignment id="_48C5C052-5FD2-4CF3-9384-E842E2CE994F">
+          <from id="_D2CC9C29-0028-4A31-96DA-DB7DCB0D9841" xsi:type="tFormalExpression">https://kie.org/dmn/_4108DC7F-B8CF-4201-85A8-02A280358EB8</from>
+          <to id="_0BB40FB4-7B07-450F-904A-7EAFD17BC554">_C5C53CC5-3CF1-4472-B893-71B5E4E9B248</to>
         </assignment>
       </dataInputAssociation>
-      <dataInputAssociation id="_E5779984-0776-4C4A-ACE4-29D58CCC744B">
+      <dataInputAssociation id="_18542A4C-2BA9-4CCF-A3F3-315AFA986606">
         <sourceRef>_7E4C2B1A-5D3F-4A8E-9C6B-2F1D0E9A8B7C</sourceRef>
-        <targetRef>_E85B8F37-78AD-467B-899F-C2DC1BE263A9</targetRef>
+        <targetRef>_01F0D821-C0A1-45B3-8C51-D57A3E923ACD</targetRef>
       </dataInputAssociation>
-      <dataOutputAssociation id="_62EFF332-87CB-4711-B659-EEF4BA59FBD7">
-        <sourceRef>_87F5E20A-F01C-4359-ABC6-7DC6C5C96C3F</sourceRef>
+      <dataOutputAssociation id="_C130286B-5243-4AE5-9047-4AAFBF074707">
+        <sourceRef>_7CFDC08F-894E-417F-9B59-8028909A4B32</sourceRef>
         <targetRef>_C4DF1F3F-06A9-4F2E-8C59-EC7B4068D3EA</targetRef>
       </dataOutputAssociation>
-      <dataOutputAssociation id="_880C03D1-E011-4387-9BC2-BFE29005C88C">
-        <sourceRef>_45DE784D-4A03-4FC3-943B-20D1F09D50D6</sourceRef>
+      <dataOutputAssociation id="_3264FF76-0E5B-4171-A483-22D8CADF2446">
+        <sourceRef>_E7246511-6DBE-45B6-A50B-A96AC3BAC5FD</sourceRef>
         <targetRef>_8B197D26-0DC5-4A67-A81A-530719BA7400</targetRef>
       </dataOutputAssociation>
-      <dataOutputAssociation id="_C4E4D82C-52D9-43EE-AE14-29994009CDB5">
-        <sourceRef>_99BD01FE-E376-4FAB-845B-851574F95F3E</sourceRef>
+      <dataOutputAssociation id="_57048D7D-FBC0-4936-88E5-B7A488AB5C2A">
+        <sourceRef>_F05AE8DD-57A9-422D-95EE-1A3DB66BC102</sourceRef>
         <targetRef>_856C8AED-602C-475B-9BC9-6E784F805C1A</targetRef>
       </dataOutputAssociation>
     </businessRuleTask>
     <sequenceFlow id="_C8566A12-A9F8-4FA1-A5CF-4E8C927999FA" sourceRef="_39EFA312-6BD5-4A06-8B89-2C0C5087279B" targetRef="_7F5B55F1-7A6D-420C-ADC1-F3EDC571B27D" />
     <sequenceFlow id="_92ADB633-A9D1-470D-8B52-672CA019EC6B" sourceRef="_A6E9756B-C2B8-4EE4-A323-63446689071F" targetRef="_C1CBCC08-D56F-4299-B0A8-7C964D0D761E" />
     <sequenceFlow id="_BD5BFB38-AAAF-4CE7-8330-3AEBDD323515" sourceRef="_C1CBCC08-D56F-4299-B0A8-7C964D0D761E" targetRef="_39EFA312-6BD5-4A06-8B89-2C0C5087279B" />
-    <sequenceFlow id="_17C3F881-2191-4CDC-A533-74410D2FF308" sourceRef="_7F5B55F1-7A6D-420C-ADC1-F3EDC571B27D" targetRef="_C1CBCC08-D56F-4299-B0A8-7C964D0D761E">
-      <conditionExpression id="_E112F38C-31D2-41B0-B050-EC6147D292FF" xsi:type="tFormalExpression" language="http://www.java.com/java">return !Boolean.TRUE.equals(resuelta);</conditionExpression>
-    </sequenceFlow>
     <sequenceFlow id="_94B79310-9C23-4015-886D-41DF5E468A72" sourceRef="_7F5B55F1-7A6D-420C-ADC1-F3EDC571B27D" targetRef="_5526E417-2590-4FBE-8BE4-3A1CCF44C039">
       <conditionExpression id="_9CF79AC2-7135-490A-B3F9-E651CC70B0E6" xsi:type="tFormalExpression" language="http://www.java.com/java">return Boolean.TRUE.equals(resuelta);</conditionExpression>
     </sequenceFlow>
     <sequenceFlow id="_5E271B0A-46A4-4EFD-A09E-2399E47819BA" sourceRef="_5526E417-2590-4FBE-8BE4-3A1CCF44C039" targetRef="_017FC822-DC27-41E8-B841-7D664544C7E1" />
     <sequenceFlow id="_AE050EE0-4EE6-4879-B936-A2593B9459AB" sourceRef="_8360BC4E-2B2D-4DB6-BB53-97309EE5887C" targetRef="_1D205E21-C76C-4F4F-8445-E05FB50664A3" />
-    <sequenceFlow id="_3D87A7C1-D9CE-4EA3-9800-AEEC7F4D0AB4" sourceRef="_1D205E21-C76C-4F4F-8445-E05FB50664A3" targetRef="_A6E9756B-C2B8-4EE4-A323-63446689071F" />
+    <sequenceFlow id="_948E6E1F-E29A-4D07-A7B5-3F76E40F7492" sourceRef="_1D205E21-C76C-4F4F-8445-E05FB50664A3" targetRef="_A11E370F-E3C8-4629-80B7-4880EB709179" />
+    <sequenceFlow id="_94DA4D52-D613-4D65-B4CB-44D8EDFDE999" sourceRef="_A11E370F-E3C8-4629-80B7-4880EB709179" targetRef="_A6E9756B-C2B8-4EE4-A323-63446689071F" />
+    <sequenceFlow id="_17C3F881-2191-4CDC-A533-74410D2FF308" sourceRef="_7F5B55F1-7A6D-420C-ADC1-F3EDC571B27D" targetRef="_C1CBCC08-D56F-4299-B0A8-7C964D0D761E">
+      <conditionExpression id="_FF3E1A45-8D60-4BBE-8CBE-500B94A0CD38">return !Boolean.TRUE.equals(resuelta);</conditionExpression>
+    </sequenceFlow>
   </process>
   <bpmndi:BPMNDiagram id="_D68F9660-F36B-4A46-865E-9CF84485E7B2">
-    <bpmndi:BPMNPlane id="_A129EABF-F66C-40C0-B0F0-F7ECBA1C6F20" bpmnElement="gestion_incidente">
+    <bpmndi:BPMNPlane id="_A129EABF-F66C-40C0-B0F0-F7ECBA1C6F20" bpmnElement="gestion_incidente_v2">
       <bpmndi:BPMNShape id="_7211D30E-08F8-41A2-803C-BABFD2F43343" bpmnElement="_8360BC4E-2B2D-4DB6-BB53-97309EE5887C">
         <dc:Bounds x="0" y="180" width="60" height="60" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="_75A76B8E-9E92-46D3-8F58-525746CC0CA9" bpmnElement="_A6E9756B-C2B8-4EE4-A323-63446689071F">
-        <dc:Bounds x="300" y="160" width="180" height="100" />
+        <dc:Bounds x="500" y="160" width="180" height="100" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="_245A9F8B-13F0-4BAF-B7EE-F23A8A8626C1" bpmnElement="_39EFA312-6BD5-4A06-8B89-2C0C5087279B">
-        <dc:Bounds x="520" y="160" width="180" height="100" />
+        <dc:Bounds x="700" y="160" width="180" height="100" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="_60E0E4BE-5FA4-4800-B424-BDAD7BA35DF5" bpmnElement="_7F5B55F1-7A6D-420C-ADC1-F3EDC571B27D">
-        <dc:Bounds x="800" y="180" width="60" height="60" />
+        <dc:Bounds x="980" y="180" width="60" height="60" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="_D29C3576-98F3-4880-9893-51DA4FE48457" bpmnElement="_017FC822-DC27-41E8-B841-7D664544C7E1">
-        <dc:Bounds x="1280" y="180" width="60" height="60" />
+        <dc:Bounds x="1360" y="180" width="60" height="60" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="_EC23370C-C693-4D20-AEBE-DAA5267ED22E" bpmnElement="_C1CBCC08-D56F-4299-B0A8-7C964D0D761E">
-        <dc:Bounds x="580" y="-20" width="60" height="60" />
+        <dc:Bounds x="760" y="-20" width="60" height="60" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="_63B1EFFC-84F7-4B9B-971B-EB9107E251C7" bpmnElement="_5526E417-2590-4FBE-8BE4-3A1CCF44C039">
-        <dc:Bounds x="960" y="160" width="180" height="100" />
+        <dc:Bounds x="1120" y="160" width="180" height="100" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="_1ACD42B0-79C7-4CC1-96FE-053067CB4113" bpmnElement="_B0654CD9-B973-4F22-ADE0-5E4D25133C64">
         <dc:Bounds x="60" y="400" width="60" height="60" />
@@ -255,39 +302,47 @@
       <bpmndi:BPMNShape id="_32488858-EC65-497C-AB99-83D30AF2B84A" bpmnElement="_1D205E21-C76C-4F4F-8445-E05FB50664A3">
         <dc:Bounds x="80" y="160" width="180" height="100" />
       </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_71AD8CFB-DE4E-40C2-9750-5D72C14E4E69" bpmnElement="_A11E370F-E3C8-4629-80B7-4880EB709179">
+        <dc:Bounds x="300" y="160" width="180" height="100" />
+      </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="_66911421-44EC-47CF-822B-4D9A0199213D-AUTO-SOURCE-AUTO-TARGET" bpmnElement="_C8566A12-A9F8-4FA1-A5CF-4E8C927999FA" sourceElement="_245A9F8B-13F0-4BAF-B7EE-F23A8A8626C1" targetElement="_60E0E4BE-5FA4-4800-B424-BDAD7BA35DF5">
-        <di:waypoint x="610" y="210" />
-        <di:waypoint x="830" y="210" />
+        <di:waypoint x="790" y="210" />
+        <di:waypoint x="1010" y="210" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="_8DEF6BD8-477F-4B8C-8580-E9309519330F" bpmnElement="_92ADB633-A9D1-470D-8B52-672CA019EC6B" sourceElement="_75A76B8E-9E92-46D3-8F58-525746CC0CA9" targetElement="_EC23370C-C693-4D20-AEBE-DAA5267ED22E">
-        <di:waypoint x="390" y="210" />
-        <di:waypoint x="390" y="10" />
-        <di:waypoint x="580" y="10" />
+        <di:waypoint x="590" y="210" />
+        <di:waypoint x="590" y="10" />
+        <di:waypoint x="760" y="10" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="_14E902EB-5AD4-4185-BB3B-E59B1FA960D8" bpmnElement="_BD5BFB38-AAAF-4CE7-8330-3AEBDD323515" sourceElement="_EC23370C-C693-4D20-AEBE-DAA5267ED22E" targetElement="_245A9F8B-13F0-4BAF-B7EE-F23A8A8626C1">
-        <di:waypoint x="610" y="10" />
-        <di:waypoint x="610" y="160" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="_80C68038-1C3C-4872-BBE5-D655A7044842" bpmnElement="_17C3F881-2191-4CDC-A533-74410D2FF308" sourceElement="_60E0E4BE-5FA4-4800-B424-BDAD7BA35DF5" targetElement="_EC23370C-C693-4D20-AEBE-DAA5267ED22E">
-        <di:waypoint x="830" y="180" />
-        <di:waypoint x="830" y="10" />
-        <di:waypoint x="640" y="10" />
+        <di:waypoint x="790" y="10" />
+        <di:waypoint x="790" y="160" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="_602B3446-F560-40DB-AA1D-ADEB99428FDB" bpmnElement="_94B79310-9C23-4015-886D-41DF5E468A72" sourceElement="_60E0E4BE-5FA4-4800-B424-BDAD7BA35DF5" targetElement="_63B1EFFC-84F7-4B9B-971B-EB9107E251C7">
-        <di:waypoint x="830" y="210" />
-        <di:waypoint x="960" y="210" />
+        <di:waypoint x="1010" y="210" />
+        <di:waypoint x="1120" y="210" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="_D93CBE23-960D-4404-A5BD-96F50116133D" bpmnElement="_5E271B0A-46A4-4EFD-A09E-2399E47819BA" sourceElement="_63B1EFFC-84F7-4B9B-971B-EB9107E251C7" targetElement="_D29C3576-98F3-4880-9893-51DA4FE48457">
-        <di:waypoint x="1140" y="210" />
-        <di:waypoint x="1310" y="210" />
+        <di:waypoint x="1300" y="210" />
+        <di:waypoint x="1390" y="210" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="_334528B2-18B6-4E1A-A17C-B8C94BF690D6" bpmnElement="_AE050EE0-4EE6-4879-B936-A2593B9459AB" sourceElement="_7211D30E-08F8-41A2-803C-BABFD2F43343" targetElement="_32488858-EC65-497C-AB99-83D30AF2B84A">
         <di:waypoint x="30" y="210" />
         <di:waypoint x="80" y="210" />
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="_011B90D2-171D-4A93-935B-34BE0D69BF7D" bpmnElement="_3D87A7C1-D9CE-4EA3-9800-AEEC7F4D0AB4" sourceElement="_32488858-EC65-497C-AB99-83D30AF2B84A" targetElement="_75A76B8E-9E92-46D3-8F58-525746CC0CA9">
+      <bpmndi:BPMNEdge id="_35FB6E55-18BC-470E-813D-C5D4CCE15BAE" bpmnElement="_948E6E1F-E29A-4D07-A7B5-3F76E40F7492" sourceElement="_32488858-EC65-497C-AB99-83D30AF2B84A" targetElement="_71AD8CFB-DE4E-40C2-9750-5D72C14E4E69">
         <di:waypoint x="170" y="210" />
         <di:waypoint x="300" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_55E7A675-8D7F-4C75-8203-7FDC5CDD3B18" bpmnElement="_94DA4D52-D613-4D65-B4CB-44D8EDFDE999" sourceElement="_71AD8CFB-DE4E-40C2-9750-5D72C14E4E69" targetElement="_75A76B8E-9E92-46D3-8F58-525746CC0CA9">
+        <di:waypoint x="390" y="210" />
+        <di:waypoint x="500" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_80C68038-1C3C-4872-BBE5-D655A7044842" bpmnElement="_17C3F881-2191-4CDC-A533-74410D2FF308" sourceElement="_60E0E4BE-5FA4-4800-B424-BDAD7BA35DF5" targetElement="_EC23370C-C693-4D20-AEBE-DAA5267ED22E">
+        <di:waypoint x="1010" y="210" />
+        <di:waypoint x="1010" y="10" />
+        <di:waypoint x="830" y="10" />
+        <di:waypoint x="820" y="10" />
       </bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>

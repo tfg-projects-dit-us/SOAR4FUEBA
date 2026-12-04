@@ -301,10 +301,10 @@
           <text>df.severity_id</text>
         </inputExpression>
       </input>
-      <output id="_24BA9A7E-279B-49F2-A6EF-50D7AF0F71B6" name="response.user" typeRef="string" />
-      <output id="_00DE0BFB-13CE-412A-B6E7-A80735EF427B" name="response.lifeCycle" typeRef="number" />
-      <output id="_0030ABFC-DF41-45E1-9D94-63BB4D0A1B06" name="response.error" typeRef="boolean" />
-      <output id="_13F7E8CD-D3AA-4F11-B68E-82A00BF0DC86" name="response.logLevel" typeRef="string" />
+      <output id="_24BA9A7E-279B-49F2-A6EF-50D7AF0F71B6" name="user" typeRef="string" />
+      <output id="_00DE0BFB-13CE-412A-B6E7-A80735EF427B" name="lifeCycle" typeRef="number" />
+      <output id="_0030ABFC-DF41-45E1-9D94-63BB4D0A1B06" name="error" typeRef="boolean" />
+      <output id="_13F7E8CD-D3AA-4F11-B68E-82A00BF0DC86" name="logLevel" typeRef="string" />
       <annotation name="Annotations" />
       <rule id="_60A12CC4-1F91-4688-8BA6-2CE78EFF2A4F">
         <inputEntry id="_73E168D7-798C-42DE-87F9-90C4B43DDB18">
@@ -323,7 +323,7 @@
           <text>-</text>
         </inputEntry>
         <inputEntry id="_744DA8E5-AC75-4280-99BA-4B6FFC123084" expressionLanguage="https://www.omg.org/spec/DMN/20240513/FEEL/">
-          <text></text>
+          <text>-</text>
         </inputEntry>
         <inputEntry id="_3DCB8058-EC0A-4052-AA68-DA365F95355C">
           <text>-</text>
@@ -445,7 +445,7 @@
           <text>-</text>
         </inputEntry>
         <inputEntry id="_3D4D599B-F781-4655-8123-E617193A509C">
-          <text>-</text>
+          <text>=3</text>
         </inputEntry>
         <inputEntry id="_6E6475B0-1557-4EFA-8BF9-0EB9EFFE7482">
           <text>-</text>
@@ -460,7 +460,7 @@
           <text>-</text>
         </inputEntry>
         <inputEntry id="_72D259F4-81EC-4B10-A0E1-9F535FC39BD5">
-          <text>==3</text>
+          <text>-</text>
         </inputEntry>
         <inputEntry id="_C8E3EEC5-E11C-47CE-8978-E0E9E60B7EF3">
           <text>-</text>
@@ -636,7 +636,7 @@
           <text>-</text>
         </inputEntry>
         <inputEntry id="_313D9646-0677-4D12-890A-8C98641A6AF7">
-          <text>&lt;50</text>
+          <text>&lt;3</text>
         </inputEntry>
         <outputEntry id="_CF92430A-B19A-4A01-82CD-36958727A91F">
           <text>df.actor.user.name</text>
@@ -752,7 +752,7 @@
           <text>-</text>
         </inputEntry>
         <inputEntry id="_DE4C60DC-E1C5-4E7D-94F7-EF5B51F7CCB9">
-          <text>&gt;=50</text>
+          <text>&gt;=3</text>
         </inputEntry>
         <outputEntry id="_A3A225A6-75A2-4E31-9F36-31F0B845CC3D">
           <text>df.actor.user.name</text>
@@ -771,6 +771,33 @@
         </annotationEntry>
       </rule>
     </decisionTable>
+  </decision>
+  <decision name="user" id="_9C36B0EC-5320-426C-8DEE-E295E0591352">
+    <variable id="_D92C395F-C83E-4D5A-A920-7041279412E9" name="user" typeRef="string" />
+    <informationRequirement id="_DDC0D727-6885-459A-AE76-B5463F663EBF">
+      <requiredDecision href="#_F4286508-527D-4EE4-AAC9-35BC82D9CF78" />
+    </informationRequirement>
+    <literalExpression id="_A0DBC134-86B5-4C74-A1CA-6A7A650E283C" typeRef="string" label="user">
+      <text>response.user</text>
+    </literalExpression>
+  </decision>
+  <decision name="lifeCycle" id="_DCEF29CF-478D-4460-9681-1D560ADDA04E">
+    <variable id="_02E491F3-AFF7-47A4-891F-F0BA54E19805" name="lifeCycle" typeRef="number" />
+    <informationRequirement id="_9512275D-DE89-4C93-AEDF-DF560D406630">
+      <requiredDecision href="#_F4286508-527D-4EE4-AAC9-35BC82D9CF78" />
+    </informationRequirement>
+    <literalExpression id="_26CA10E8-8CC3-47AC-87BE-915B679A3EF4" typeRef="number" label="lifeCycle">
+      <text>response.lifeCycle</text>
+    </literalExpression>
+  </decision>
+  <decision name="logLevel" id="_BABC835F-62E8-473F-9892-1E59D0F59EF0">
+    <variable id="_475D6B7F-1FE5-4BA4-A11F-0B05B70401A1" name="logLevel" typeRef="string" />
+    <informationRequirement id="_D73532D1-37EE-4701-8366-AF145E30B7FC">
+      <requiredDecision href="#_F4286508-527D-4EE4-AAC9-35BC82D9CF78" />
+    </informationRequirement>
+    <literalExpression id="_04C65C3C-32CE-4D66-A560-2BE53B298319" typeRef="string" label="logLevel">
+      <text>response.logLevel</text>
+    </literalExpression>
   </decision>
   <inputData name="df" id="_66FECF42-6CA8-40FF-A6EF-5300D3652CC8">
     <variable name="df" id="_78C6C3B1-E521-4349-BF87-0EF91871C691" typeRef="DetectionFinding" />
@@ -823,14 +850,35 @@
         </kie:ComponentsWidthsExtension>
       </di:extension>
       <dmndi:DMNShape id="_698725F5-4EEE-4DE0-8318-64770BCACD54" dmnElementRef="_66FECF42-6CA8-40FF-A6EF-5300D3652CC8" isCollapsed="false" isListedInputData="false">
-        <dc:Bounds x="100" y="300" width="160" height="80" />
+        <dc:Bounds x="100" y="520" width="160" height="80" />
       </dmndi:DMNShape>
       <dmndi:DMNShape id="_814EE5B1-616A-476B-A07A-ACBB38BCDEC8" dmnElementRef="_F4286508-527D-4EE4-AAC9-35BC82D9CF78" isCollapsed="false" isListedInputData="false">
-        <dc:Bounds x="100" y="100" width="160" height="80" />
+        <dc:Bounds x="100" y="320" width="160" height="80" />
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="_DAD7FBCE-E6A5-4740-A433-DCB84C7917C2" dmnElementRef="_9C36B0EC-5320-426C-8DEE-E295E0591352" isCollapsed="false" isListedInputData="false">
+        <dc:Bounds x="40" y="60" width="160" height="80" />
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="_FA74BE17-F3D1-492D-854C-BD06321B6ED3" dmnElementRef="_DCEF29CF-478D-4460-9681-1D560ADDA04E" isCollapsed="false" isListedInputData="false">
+        <dc:Bounds x="240" y="60" width="160" height="80" />
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="_CA7D98CE-D587-4796-99D2-7923D896A804" dmnElementRef="_BABC835F-62E8-473F-9892-1E59D0F59EF0" isCollapsed="false" isListedInputData="false">
+        <dc:Bounds x="440" y="60" width="160" height="80" />
       </dmndi:DMNShape>
       <dmndi:DMNEdge id="_0FB90D37-9D7E-4CB3-8F7E-4C94FA60CCAB-AUTO-TARGET" dmnElementRef="_207BB858-2644-488A-9D15-B44D173D4E38" sourceElement="_698725F5-4EEE-4DE0-8318-64770BCACD54" targetElement="_814EE5B1-616A-476B-A07A-ACBB38BCDEC8">
-        <di:waypoint x="180" y="340" />
-        <di:waypoint x="180" y="140" />
+        <di:waypoint x="180" y="560" />
+        <di:waypoint x="180" y="360" />
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="_D5723431-5A9A-4E70-81A0-B6CC89012496" dmnElementRef="_DDC0D727-6885-459A-AE76-B5463F663EBF" sourceElement="_814EE5B1-616A-476B-A07A-ACBB38BCDEC8" targetElement="_DAD7FBCE-E6A5-4740-A433-DCB84C7917C2">
+        <di:waypoint x="260" y="360" />
+        <di:waypoint x="120" y="140" />
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="_65847C58-B41E-46DC-B6C0-61937686475E" dmnElementRef="_9512275D-DE89-4C93-AEDF-DF560D406630" sourceElement="_814EE5B1-616A-476B-A07A-ACBB38BCDEC8" targetElement="_FA74BE17-F3D1-492D-854C-BD06321B6ED3">
+        <di:waypoint x="260" y="360" />
+        <di:waypoint x="320" y="140" />
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="_3452CB5D-DC5F-45E0-8378-6088B3277106" dmnElementRef="_D73532D1-37EE-4701-8366-AF145E30B7FC" sourceElement="_814EE5B1-616A-476B-A07A-ACBB38BCDEC8" targetElement="_CA7D98CE-D587-4796-99D2-7923D896A804">
+        <di:waypoint x="260" y="360" />
+        <di:waypoint x="520" y="140" />
       </dmndi:DMNEdge>
     </dmndi:DMNDiagram>
   </dmndi:DMNDI>
