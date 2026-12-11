@@ -24,7 +24,6 @@ import org.springframework.context.annotation.Profile;
 
 import io.grpc.ManagedChannel;
 import io.grpc.ManagedChannelBuilder;
-import us.dit.ueba.soar.integrations.velociraptor.APIGrpc;
 
 /**
  * Prepara el canal gRPC y los clientes que permiten enviar peticiones a Velociraptor.

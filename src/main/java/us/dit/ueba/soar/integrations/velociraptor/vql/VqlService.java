@@ -22,16 +22,15 @@ import java.util.Locale;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import us.dit.ueba.soar.integrations.velociraptor.config.EvidenceTypes;
-import us.dit.ueba.soar.integrations.velociraptor.config.VigilanceLevels;
-import us.dit.ueba.soar.integrations.velociraptor.VQLCollectorArgs;
-import us.dit.ueba.soar.integrations.velociraptor.VQLResponse;
+import us.dit.ueba.soar.config.EvidenceTypes;
+import us.dit.ueba.soar.config.VigilanceLevels;
 import us.dit.ueba.soar.integrations.velociraptor.APIGrpc;
 import us.dit.ueba.soar.integrations.velociraptor.APIGrpc.APIBlockingStub;
+import us.dit.ueba.soar.integrations.velociraptor.VQLCollectorArgs;
+import us.dit.ueba.soar.integrations.velociraptor.VQLResponse;
 
 /**
  * Prepara y envía las consultas VQL para registrar artefactos, iniciar su monitorización

@@ -15,7 +15,7 @@
  *
  * This file is part of OpenC2Consumer, a SOAR4FUEBA (SOAR solution based on BPM paradigm) component
  */
-package us.dit.ueba.soar.integrations.velociraptor.config;
+package us.dit.ueba.soar.config;
 
 import java.util.ArrayList;
 import java.util.List;

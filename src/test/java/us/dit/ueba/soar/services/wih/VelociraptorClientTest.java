@@ -14,7 +14,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import us.dit.ueba.soar.integrations.velociraptor.config.EvidenceTypes;
+import us.dit.ueba.soar.config.EvidenceTypes;
 import us.dit.ueba.soar.integrations.velociraptor.vql.VqlInterface;
 
 /**
