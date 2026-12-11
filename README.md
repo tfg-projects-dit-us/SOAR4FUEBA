@@ -197,7 +197,7 @@ Más detalles sobre OCSF en el proyecto en [ocsf.md](ocsf.md).
 
 Al modificar `api.proto` hay que respetar dos cosas:
 
-- **El `package` (`proto`) y el nombre del servicio (`API`) deben ser los del fichero oficial.** Forman parte de la ruta de cada llamada (`/proto.API/Query`). Si no coinciden, el servidor responde `UNIMPLEMENTED`. El paquete Java se elige con `option java_package` (`us.dit.ueba.soar.velociraptor.proto`), sin tocar el `package`.
+- **El `package` (`proto`) y el nombre del servicio (`API`) deben ser los del fichero oficial.** Forman parte de la ruta de cada llamada (`/proto.API/Query`). Si no coinciden, el servidor responde `UNIMPLEMENTED`. El paquete Java se elige con `option java_package` (`us.dit.ueba.soar.integrations.velociraptor`), sin tocar el `package`.
 - **Los números de campo (`= 1`, `= 2`...) deben coincidir con los oficiales**, porque son lo que viaja por la red. Se pueden quitar mensajes, campos o RPCs que no se usen, pero no renumerarlos.
 
 El servicio expone tres RPCs:
@@ -230,7 +230,7 @@ mvn compile
 
 ### Clases generadas
 
-Todas están en el paquete `us.dit.ueba.soar.velociraptor.proto`:
+Todas están en el paquete `us.dit.ueba.soar.integrations.velociraptor`:
 
 | Clase | Qué es |
 |---|---|
@@ -278,18 +278,18 @@ El fichero `api.config.yaml` contiene la CA (`ca_certificate`), el certificado y
 - Netty necesita la clave en formato PKCS#8, y Velociraptor la genera en PKCS#1 (`BEGIN RSA PRIVATE KEY`). Para convertirla: `openssl pkcs8 -topk8 -nocrypt -in client.key -out client.pk8.key`.
 - El certificado del servidor está emitido para el nombre `VelociraptorServer`, no para su host. Por eso el canal debe usar `overrideAuthority("VelociraptorServer")`.
 
-Las rutas de los PEM y la dirección se configuran en `application.properties` (`velociraptor.api.*`, o con las variables de entorno `VELOCIRAPTOR_API_ADDRESS`, `VELOCIRAPTOR_CA_CERT`, `VELOCIRAPTOR_CLIENT_CERT` y `VELOCIRAPTOR_CLIENT_KEY`). Si falta algún certificado, el cliente no se conecta y solo escribe en el log la VQL que habría enviado. Así se pueden ejecutar los procesos y los tests sin servidor.
+**Ojo: por ahora la conexión no usa TLS.** [VelociraptorConfig](src/main/java/us/dit/ueba/soar/integrations/velociraptor/VelociraptorConfig.java) crea el canal con `usePlaintext()` hacia `velociraptor.host`:`velociraptor.port`. Para conectar con un servidor real hay que cambiarlo para que use los PEM anteriores (`TlsChannelCredentials` con `trustManager`, `keyManager` y `overrideAuthority("VelociraptorServer")`).
 
 ### Qué hace el cliente
 
-`VelociraptorClient.changeLogLevel4User(level, user)` modifica la tabla de monitorización de clientes del servidor para el artefacto de eventos `velociraptor.artifact` (por defecto `Custom.Linux.Events.LogonLogoff`):
+`VelociraptorClient` no habla directamente con la API gRPC. Delega en [VqlService](src/main/java/us/dit/ueba/soar/integrations/velociraptor/vql/VqlService.java), que prepara las consultas VQL y las envía por el canal que crea [VelociraptorConfig](src/main/java/us/dit/ueba/soar/integrations/velociraptor/VelociraptorConfig.java) (`velociraptor.host` y `velociraptor.port`). Las operaciones de `VqlService` se describen en [su README](src/main/java/us/dit/ueba/soar/integrations/velociraptor/vql/README.md).
 
-| `level` | VQL enviada | Efecto |
-|---|---|---|
-| `OFF`, `NONE` o vacío | `rm_client_monitoring(artifact=Artifact)` | Los endpoints dejan de ejecutar el artefacto |
-| Cualquier otro valor | `add_client_monitoring(artifact=Artifact, parameters=dict(TargetUser=TargetUser, LogLevel=LogLevel))` | Despliega el artefacto con ese usuario y nivel |
+`VelociraptorClient.changeLogLevel4User(level, user)` cambia el nivel de vigilancia del usuario en **todos los artefactos desplegados**, es decir, en cada tipo de evidencia `<ev>` de `ueba.evidences` (artefacto `UEBA.SOAR.<ev>`):
 
-El usuario y el nivel viajan como variables (`env` de `VQLCollectorArgs`), no concatenados en el texto de la VQL. El artefacto tiene que declarar los parámetros `TargetUser` y `LogLevel`, y la API client necesita el permiso `COLLECT_CLIENT`.
+1. `deleteUser(<ev>, user)`: retira al usuario de la tabla `Server.<ev>`.
+2. `addUser(<ev>, user, level)`: lo vuelve a añadir con el nuevo nivel.
+
+Se retira primero porque `add_server_table` añade una fila más, y el usuario quedaría repetido con los dos niveles. El nivel debe ser uno de `ueba.user.vigilancelevels` (`STANDARD`, `SUSPICIOUS`, `CRITICAL`). Si no lo es, `VqlService` usa `STANDARD`.
 
 ## Pruebas
 

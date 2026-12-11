@@ -127,6 +127,40 @@
   </dependencies>
 
   <build>
+    <pluginManagement>
+      <plugins>
+        <!-- Solo para VS Code / Eclipse (Maven lo ignora). protobuf-maven-plugin trae su propia configuración
+             para el IDE que lo ejecuta en cada compilación incremental: vacía target/generated-sources/protobuf
+             y el IDE recompila en target/classes sin las clases gRPC, aunque Maven (p.ej. spring-boot:run) las
+             acabe de generar. Con esto el IDE no lo ejecuta: las clases gRPC las genera siempre Maven
+             (mvn generate-sources, compile, spring-boot:run...) y el IDE solo las lee (ver build-helper) -->
+        <plugin>
+          <groupId>org.eclipse.m2e</groupId>
+          <artifactId>lifecycle-mapping</artifactId>
+          <version>1.0.0</version>
+          <configuration>
+            <lifecycleMappingMetadata>
+              <pluginExecutions>
+                <pluginExecution>
+                  <pluginExecutionFilter>
+                    <groupId>org.xolstice.maven.plugins</groupId>
+                    <artifactId>protobuf-maven-plugin</artifactId>
+                    <versionRange>[0.6.1,)</versionRange>
+                    <goals>
+                      <goal>compile</goal>
+                      <goal>compile-custom</goal>
+                    </goals>
+                  </pluginExecutionFilter>
+                  <action>
+                    <ignore />
+                  </action>
+                </pluginExecution>
+              </pluginExecutions>
+            </lifecycleMappingMetadata>
+          </configuration>
+        </plugin>
+      </plugins>
+    </pluginManagement>
     <extensions>
       <!-- Detecta el SO (os.detected.classifier) para descargar el protoc adecuado -->
       <extension>
@@ -175,8 +209,8 @@
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-maven-plugin</artifactId>
       </plugin>
-      <!-- Declara explícitamente la carpeta de los POJOs OCSF generados para que los IDE
-           (VS Code / Eclipse) la reconozcan como código fuente; Maven ya la usa sin esto -->
+      <!-- Declara explícitamente las carpetas de código generado (POJOs OCSF y clases gRPC) para que los IDE
+           (VS Code / Eclipse) las reconozcan como código fuente; Maven ya las usa sin esto -->
       <plugin>
         <groupId>org.codehaus.mojo</groupId>
         <artifactId>build-helper-maven-plugin</artifactId>
@@ -191,6 +225,8 @@
             <configuration>
               <sources>
                 <source>${project.build.directory}/generated-sources/jsonschema2pojo</source>
+                <source>${project.build.directory}/generated-sources/protobuf/java</source>
+                <source>${project.build.directory}/generated-sources/protobuf/grpc-java</source>
               </sources>
             </configuration>
           </execution>

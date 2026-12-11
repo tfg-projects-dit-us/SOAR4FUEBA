@@ -1,0 +1,20 @@
+SELECT upsert_client_artifact(
+    artifact='''{
+	
+    "name": "UEBA.SOAR.userlogon",
+    "description": "Monitoriza inicios de sesion con telemetria adaptativa en formato estandar OCSF 3001 (Authentication). Categoría: Identity & Access Management (Categoría ID: 3). Clase: Authentication (Clase ID: 3001)",
+    "type": "CLIENT_EVENT",
+    "sources": [
+        {
+            "name": "WindowsLogons",
+            "precondition": "SELECT Os FROM info() WHERE Os = 'windows'",
+            "query": "SELECT int(int=System.TimeCreated.SystemTime) AS time, 3001 AS class_uid, 1 AS activity_id, dict(name=EventData.TargetUserName) AS user, dict(os=dict(type='windows', name='Windows')) AS device, if(condition={SELECT VigilanceLevel FROM server_table(name='Server.userlogon') WHERE Username = EventData.TargetUserName LIMIT 1}[0].VigilanceLevel == 'CRITICAL', then=dict(logon_type=EventData.LogonType, src_endpoint=dict(ip=EventData.IpAddress), process=dict(name=EventData.ProcessName), vigilance_level='CRITICAL'), else=dict(info='Acceso estandard monitorizado', vigilance_level='STANDARD')) AS unmapped FROM watch_evtx(log='Security') WHERE System.EventID.Value = 4624 AND EventData.TargetUserName IN server_table(name='Server.userlogon').Username"
+        },
+        {
+            "name": "LinuxLogons",
+            "precondition": "SELECT Os FROM info() WHERE Os = 'linux'",
+            "query": "SELECT int(int=timestamp) AS time, 3001 AS class_uid, 1 AS activity_id, dict(name=parse_string_with_regex(string=Line, regex=''(?P<Type>Accepted|session opened) for user (?P<User>\\\\S+)'').User) AS user, dict(os=dict(type='linux', name='Linux')) AS device, if(condition={SELECT VigilanceLevel FROM server_table(name='Server.userlogon') WHERE Username = user.name LIMIT 1}[0].VigilanceLevel == 'CRITICAL', then=dict(raw_log=Line, vigilance_level='CRITICAL'), else=dict(info='Linea de log omitida', vigilance_level='STANDARD')) AS unmapped FROM watch_syslog(filename='/var/log/auth.log') WHERE (Line =~ 'Accepted publickey' OR Line =~ 'Accepted password' OR Line =~ 'session opened') AND parse_string_with_regex(string=Line, regex=''(?P<Type>Accepted|session opened) for user (?P<User>\\\\S+)'').User IN server_table(name='Server.userlogon').Username"
+        }
+    ]
+}'''
+) FROM scope()
