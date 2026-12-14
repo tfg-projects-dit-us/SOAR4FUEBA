@@ -231,7 +231,9 @@ public class OcsfSchemaRegistry {
 
     private void download(String name) {
         OcsfProperties.Schema config = properties.schema();
-        URI uri = config.serverUrl().resolve("/schema/classes/" + name);
+        // Sin perfiles: con ellos el servidor marca como obligatorios atributos que solo lo son si el evento declara
+        // el perfil (osint, cloud...). Estas clases solo se validan (no tienen POJO), así que basta con la base.
+        URI uri = config.serverUrl().resolve("/schema/classes/" + name + "?profiles=");
         HttpRequest request = HttpRequest.newBuilder(uri)
                 .header("Accept", "application/json")
                 .timeout(config.downloadTimeout())
