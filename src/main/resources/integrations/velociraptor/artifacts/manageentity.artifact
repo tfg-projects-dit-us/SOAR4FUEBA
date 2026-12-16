@@ -1,0 +1,32 @@
+{
+  "name": "UEBA.SOAR.ManageEntity",
+  "description": "Artefacto de SERVIDOR que actualiza el fichero de usuarios vigilados de una evidencia y propaga los cambios a todos los clientes.",
+  "type": "SERVER",
+  "parameters": [
+    {
+      "name": "Action",
+      "default": "ADD",
+      "description": "Accion: ADD o REMOVE"
+    },
+    {
+      "name": "Evidence",
+      "default": "userlogon",
+      "description": "Tipo de evidencia (ej. userlogon)"
+    },
+    {
+      "name": "Username",
+      "default": "",
+      "description": "Nombre de usuario"
+    },
+    {
+      "name": "VigilanceLevel",
+      "default": "CRITICAL",
+      "description": "Nivel de vigilancia (CRITICAL o STANDARD)"
+    }
+  ],
+  "sources": [
+    {
+      "query": "/* 1. Fichero maestro de la evidencia en el servidor */\nLET ServerFile = \"/etc/velociraptor/server_tables/entities.\" + Evidence\n\n/* Nombre del usuario objetivo con un nombre propio, para no confundirlo con la columna username */\nLET EntityName <= Username\n\n/* 2. Crear la carpeta si no existe (<= fuerza la ejecucion) */\nLET _ <= SELECT * FROM execve(argv=[\"mkdir\", \"-p\", \"/etc/velociraptor/server_tables\"])\n\n/* 3. Usuarios actuales salvo el objetivo. Si el fichero no existe o esta vacio se parte de una lista vacia */\nLET CurrentData <= read_file(filename=ServerFile) || \"[]\"\nLET OtherUsers <= SELECT username, vigilance_level\n  FROM foreach(row=parse_json_array(data=CurrentData))\n  WHERE username != EntityName\n\n/* 4. Fila del usuario objetivo, solo si la accion es ADD */\nLET TargetUsers <= SELECT EntityName AS username, VigilanceLevel AS vigilance_level\n  FROM scope()\n  WHERE Action = \"ADD\"\n\n/* 5. Lista final: resto de usuarios + usuario objetivo (chain concatena consultas) */\nLET UpdatedUsers <= SELECT * FROM chain(\n  a={ SELECT * FROM OtherUsers },\n  b={ SELECT * FROM TargetUsers }\n)\n\n/* 6. Serializar una sola vez (<=) y guardar en el servidor */\nLET JsonContent <= serialize(item=UpdatedUsers, format=\"json\")\nLET _ <= SELECT write_file(dest=ServerFile, data=JsonContent) FROM scope()\n\n/* 7. Propagar el contenido a todos los clientes */\nSELECT client_id,\n       collect_client(\n         client_id=client_id,\n         artifacts=[\"UEBA.SOAR.UpdateEntities\"],\n         env=dict(Evidence=Evidence, Content=JsonContent)\n       ) AS Collection\nFROM clients()"
+    }
+  ]
+}

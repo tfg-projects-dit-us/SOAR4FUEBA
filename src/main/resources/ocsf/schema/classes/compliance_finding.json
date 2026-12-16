@@ -11971,11 +11971,9 @@
         "activity_id",
         "category_uid",
         "class_uid",
-        "cloud",
         "compliance",
         "finding_info",
         "metadata",
-        "osint",
         "severity_id",
         "time",
         "type_uid"

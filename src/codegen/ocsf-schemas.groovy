@@ -25,6 +25,14 @@
  * 2. Descarga el JSON Schema de cada clase que no esté ya en
  *    src/main/resources/ocsf/schema/classes/<clase>.json (el servidor tarda ~1 min por clase,
  *    por eso se guardan y conviene versionarlos en git). Con -Docsf.refresh=true se vuelven a bajar todos.
+ *
+ *    Perfiles OCSF: sin indicar perfiles, el servidor devuelve el esquema con TODOS los perfiles aplicados, y
+ *    marca como obligatorios atributos que solo lo son si el evento declara el perfil en metadata.profiles
+ *    (p.ej. osint del perfil OSINT o cloud del perfil Cloud). Por eso cada clase se descarga dos veces:
+ *      - con todos los perfiles: se guarda así, para que los POJOs tengan también los atributos de los perfiles
+ *        (device, actor, osint...);
+ *      - sin perfiles (?profiles=): solo se usan sus listas "required", que sustituyen a las anteriores en la
+ *        clase y en cada objeto ($defs). Así un evento no tiene que llevar los atributos de perfiles que no usa.
  * 3. Prepara en target/ocsf-codegen una copia adaptada para jsonschema2pojo:
  *      - un fichero por objeto ($defs) para que cada objeto genere una única clase compartida
  *      - javaType explícito en cada clase/objeto
@@ -102,6 +110,30 @@ if (missing) {
         new JsonSlurperClassic().parseText(response.body()) // falla si no es JSON (p.ej. página HTML)
     }
 
+    // Sustituye los "required" del esquema con todos los perfiles por los del esquema sin perfiles, en la clase
+    // y en cada objeto que aparezca en los dos. Devuelve los atributos que dejan de ser obligatorios.
+    def requiredSinPerfiles = { Map conPerfiles, Map base ->
+        def relajados = []
+        def ajustar = { String donde, Map destino, Map origen ->
+            def antes = destino.required ?: []
+            def despues = origen.required ?: []
+            relajados.addAll((antes - despues).collect { donde ? "${donde}.${it}" : it })
+            if (despues) {
+                destino.required = despues
+            } else {
+                destino.remove('required')
+            }
+        }
+        ajustar('', conPerfiles, base)
+        def defsBase = base['$defs'] ?: [:]
+        (conPerfiles['$defs'] ?: [:]).each { String defName, def_ ->
+            if (def_ instanceof Map && defsBase[defName] instanceof Map) {
+                ajustar(defName, def_, defsBase[defName])
+            }
+        }
+        relajados
+    }
+
     def serverVersion = fetch("${serverUrl}/api/version").version
     def versionFile = schemaDir.resolve('version.json')
     if (Files.exists(versionFile)) {
@@ -118,8 +150,11 @@ if (missing) {
         def futures = missing.collectEntries { name ->
             [(name): pool.submit({
                 def schema = fetch("${serverUrl}/schema/classes/${name}")
+                def sinPerfiles = fetch("${serverUrl}/schema/classes/${name}?profiles=")
+                def relajados = requiredSinPerfiles(schema, sinPerfiles)
                 Files.writeString(classesDir.resolve("${name}.json"), JsonOutput.prettyPrint(JsonOutput.toJson(schema)))
-                log.info("[OCSF]   ${name} descargada")
+                log.info("[OCSF]   ${name} descargada" +
+                        (relajados ? "; obligatorios solo con su perfil (dejan de exigirse): ${relajados}" : ''))
             } as Runnable)]
         }
         def errors = futures.findResults { name, future ->

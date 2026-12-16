@@ -50,3 +50,10 @@ target/
 # OS specific files
 .DS_Store
 Thumbs.db
+
+# Credenciales del cliente de la API de Velociraptor (secretas, no subir)
+resources/api.config.yaml
+resources/api_client.crt
+resources/clave_rsa.pem
+resources/api_client.key
+resources/server.config.yaml

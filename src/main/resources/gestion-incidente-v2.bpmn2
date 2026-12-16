@@ -10,14 +10,14 @@
   <message id="_3DFA9E6F-F7BC-4F60-A1F8-30802F9E4908" itemRef="_B339AF8C-C62D-4705-9AB3-43A1C252E917" name="detectionfinding" />
   <message id="_AjustarLogs_InMessage" itemRef="_AjustarLogs_InMessageType" />
   <message id="_FF71FBB2-38FF-4FE1-9249-E54A7A22E517" itemRef="_Trace_InMessageType" />
-  <interface id="_E1A72D96-A760-4C61-B39F-0E39F71C912E" name="us.dit.ueba.soar.services.wih.LogsService">
-    <operation id="_LogsService_ajustarLogs_ServiceOperation" name="ajustarLogs" implementationRef="ajustarLogs">
-      <inMessageRef>_AjustarLogs_InMessage</inMessageRef>
-    </operation>
-  </interface>
   <interface id="_B52F87E1-37D4-4885-958B-D996947B201F" name="us.dit.ueba.soar.services.wih.ProcessLogger">
     <operation id="_D153FBF2-E30D-491C-A078-F0ECF033A43C" name="processVariables" implementationRef="processVariables">
       <inMessageRef>_FF71FBB2-38FF-4FE1-9249-E54A7A22E517</inMessageRef>
+    </operation>
+  </interface>
+  <interface id="_43E584C1-A894-461A-B1B6-E1F17454F2C6" name="us.dit.ueba.soar.services.wih.VelociraptorClient">
+    <operation id="_LogsService_ajustarLogs_ServiceOperation" name="changeLogLevel4User" implementationRef="ajustarLogs">
+      <inMessageRef>_AjustarLogs_InMessage</inMessageRef>
     </operation>
   </interface>
   <process id="gestion_incidente_v2" name="gestion-incidente-v2" drools:packageName="us.dit.ueba.soar" drools:version="1.0" isExecutable="true" processType="Public">
@@ -142,28 +142,34 @@
         <targetRef>_69F8FFA1-DB63-4EF3-8566-F85A4B00BAA8</targetRef>
       </dataInputAssociation>
     </serviceTask>
-    <serviceTask id="_5526E417-2590-4FBE-8BE4-3A1CCF44C039" name="Reajustar Logs" implementation="Java" operationRef="_LogsService_ajustarLogs_ServiceOperation" drools:serviceimplementation="Java" drools:serviceinterface="us.dit.ueba.soar.services.wih.LogsService" drools:serviceoperation="ajustarLogs">
+    <serviceTask id="_5526E417-2590-4FBE-8BE4-3A1CCF44C039" name="Reajustar Logs" implementation="Java" operationRef="_LogsService_ajustarLogs_ServiceOperation" drools:serviceimplementation="Java" drools:serviceinterface="us.dit.ueba.soar.services.wih.VelociraptorClient" drools:serviceoperation="changeLogLevel4User">
+      <extensionElements>
+        <drools:onEntry-script scriptFormat="http://www.java.com/java">
+          <drools:script>kcontext.setVariable(&quot;level&quot;, &quot;STANDARD&quot;);</drools:script>
+        </drools:onEntry-script>
+      </extensionElements>
       <incoming>_94B79310-9C23-4015-886D-41DF5E468A72</incoming>
       <outgoing>_5E271B0A-46A4-4EFD-A09E-2399E47819BA</outgoing>
-      <ioSpecification id="_E99C5361-8468-4878-960A-A92D7FC35055">
-        <dataInput id="_A9C74D39-1F95-4EC0-A880-97F4C0032607" name="level" drools:dtype="String" itemSubjectRef="incidenciaType" />
-        <dataInput id="_3A551548-C448-414F-819C-DEF4E64830D5" name="incidencia" drools:dtype="us.dit.ueba.soar.ocsf.DetectionFinding" itemSubjectRef="_B339AF8C-C62D-4705-9AB3-43A1C252E917" />
-        <inputSet id="_5B6DAF64-9B44-4D5E-8AFD-49B5906E5C74">
-          <dataInputRefs>_A9C74D39-1F95-4EC0-A880-97F4C0032607</dataInputRefs>
-          <dataInputRefs>_3A551548-C448-414F-819C-DEF4E64830D5</dataInputRefs>
+      <ioSpecification id="_D2C1D793-637D-4478-A438-93BA4A002155">
+        <dataInput id="_E8B56E32-2B56-451B-8A30-05D7CE1DB1D9" name="level" drools:dtype="String" itemSubjectRef="incidenciaType" />
+        <dataInput id="_80475229-C4A6-4146-A558-5E80914A75BB" name="user" drools:dtype="String" itemSubjectRef="incidenciaType" />
+        <inputSet id="_71EE0A37-78CA-43AC-B260-BFADD8B3988E">
+          <dataInputRefs>_E8B56E32-2B56-451B-8A30-05D7CE1DB1D9</dataInputRefs>
+          <dataInputRefs>_80475229-C4A6-4146-A558-5E80914A75BB</dataInputRefs>
         </inputSet>
-        <outputSet id="_C42999C2-C57C-4476-81EA-08C02C0CE54E" />
+        <outputSet id="_45892B14-FEA8-4065-97A8-0D5202118C1D">
+        </outputSet>
       </ioSpecification>
-      <dataInputAssociation id="_229B0B8F-3B22-41A3-B0A3-AD20AA287B50">
+      <dataInputAssociation id="_8DD0DCE4-8C54-44CD-A81C-C19DEA9A8242">
         <sourceRef>_C4DF1F3F-06A9-4F2E-8C59-EC7B4068D3EA</sourceRef>
-        <targetRef>_A9C74D39-1F95-4EC0-A880-97F4C0032607</targetRef>
+        <targetRef>_E8B56E32-2B56-451B-8A30-05D7CE1DB1D9</targetRef>
       </dataInputAssociation>
-      <dataInputAssociation id="_8B795C93-17F5-4CE7-B113-FBB7F7E486A4">
-        <sourceRef>_7E4C2B1A-5D3F-4A8E-9C6B-2F1D0E9A8B7C</sourceRef>
-        <targetRef>_3A551548-C448-414F-819C-DEF4E64830D5</targetRef>
+      <dataInputAssociation id="_152D9655-9FF3-4643-8128-7126465715BF">
+        <sourceRef>_8B197D26-0DC5-4A67-A81A-530719BA7400</sourceRef>
+        <targetRef>_80475229-C4A6-4146-A558-5E80914A75BB</targetRef>
       </dataInputAssociation>
     </serviceTask>
-    <serviceTask id="_A6E9756B-C2B8-4EE4-A323-63446689071F" name="Ajustar logs" implementation="Java" operationRef="_LogsService_ajustarLogs_ServiceOperation" drools:serviceimplementation="Java" drools:serviceinterface="us.dit.ueba.soar.services.wih.LogsService" drools:serviceoperation="ajustarLogs">
+    <serviceTask id="_A6E9756B-C2B8-4EE4-A323-63446689071F" name="Ajustar logs" implementation="Java" operationRef="_LogsService_ajustarLogs_ServiceOperation" drools:serviceimplementation="Java" drools:serviceinterface="us.dit.ueba.soar.services.wih.VelociraptorClient" drools:serviceoperation="changeLogLevel4User">
       <extensionElements>
         <drools:onEntry-script scriptFormat="http://www.java.com/java">
           <drools:script></drools:script>
@@ -176,22 +182,22 @@
       <incoming>_3D87A7C1-D9CE-4EA3-9800-AEEC7F4D0AB4</incoming>
       <incoming>_94DA4D52-D613-4D65-B4CB-44D8EDFDE999</incoming>
       <outgoing>_92ADB633-A9D1-470D-8B52-672CA019EC6B</outgoing>
-      <ioSpecification id="_C12A5620-CEA7-43EF-BD87-844D9CE34E21">
-        <dataInput id="_685FF94D-CBB2-4BC7-B4F9-EEBF0EB125FC" name="level" drools:dtype="String" itemSubjectRef="incidenciaType" />
-        <dataInput id="_92669D0A-8322-4E3B-880D-0972C5BB7B93" name="incidencia" drools:dtype="us.dit.ueba.soar.ocsf.DetectionFinding" itemSubjectRef="_B339AF8C-C62D-4705-9AB3-43A1C252E917" />
-        <inputSet id="_65F83B6A-EBA4-4F29-B96D-6F83A5FEB29A">
-          <dataInputRefs>_685FF94D-CBB2-4BC7-B4F9-EEBF0EB125FC</dataInputRefs>
-          <dataInputRefs>_92669D0A-8322-4E3B-880D-0972C5BB7B93</dataInputRefs>
+      <ioSpecification id="_C511F9C7-BFB3-4918-BEDB-8A1142B64BD4">
+        <dataInput id="_A75D0876-D3CA-4870-B734-DC04C85B95B4" name="level" drools:dtype="String" itemSubjectRef="incidenciaType" />
+        <dataInput id="_9A9B0A5A-268E-46A5-BFB6-73657AA3A2DA" name="user" drools:dtype="String" itemSubjectRef="incidenciaType" />
+        <inputSet id="_1E6CA63C-FDC2-4921-87CA-B76722E45ED7">
+          <dataInputRefs>_A75D0876-D3CA-4870-B734-DC04C85B95B4</dataInputRefs>
+          <dataInputRefs>_9A9B0A5A-268E-46A5-BFB6-73657AA3A2DA</dataInputRefs>
         </inputSet>
-        <outputSet id="_D5334F6B-C00C-43D7-A3B3-4E3F27AB1D52" />
+        <outputSet id="_F58289A5-4AEC-4DFF-BA91-7A0926C8D3B7" />
       </ioSpecification>
-      <dataInputAssociation id="_EE83FD41-95D1-40B1-A3E4-641DB89F4C45">
+      <dataInputAssociation id="_690DD4CB-D20E-4967-AD08-79A5E78EAF70">
         <sourceRef>_C4DF1F3F-06A9-4F2E-8C59-EC7B4068D3EA</sourceRef>
-        <targetRef>_685FF94D-CBB2-4BC7-B4F9-EEBF0EB125FC</targetRef>
+        <targetRef>_A75D0876-D3CA-4870-B734-DC04C85B95B4</targetRef>
       </dataInputAssociation>
-      <dataInputAssociation id="_A46A9850-E1B4-4BDF-8DB6-7102789A74E2">
-        <sourceRef>_7E4C2B1A-5D3F-4A8E-9C6B-2F1D0E9A8B7C</sourceRef>
-        <targetRef>_92669D0A-8322-4E3B-880D-0972C5BB7B93</targetRef>
+      <dataInputAssociation id="_C6E9513A-D573-4DC1-B537-A114188212E5">
+        <sourceRef>_8B197D26-0DC5-4A67-A81A-530719BA7400</sourceRef>
+        <targetRef>_9A9B0A5A-268E-46A5-BFB6-73657AA3A2DA</targetRef>
       </dataInputAssociation>
     </serviceTask>
     <businessRuleTask id="_1D205E21-C76C-4F4F-8445-E05FB50664A3" name="Decisiones detection" implementation="http://www.jboss.org/drools/dmn">

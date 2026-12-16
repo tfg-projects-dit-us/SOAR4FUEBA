@@ -1,0 +1,19 @@
+SELECT upsert_client_artifact(
+    artifact='''{
+    "name": "UEBA.SOAR.userlog",
+    "description": "Monitoriza inicios de sesion con telemetria adaptativa en formato estandar OCSF 3001 (Authentication) usando journalctl en Linux y watch_evtx en Windows.",
+    "type": "CLIENT_EVENT",
+    "sources": [
+        {
+            "name": "WindowsLogons",
+            "precondition": "SELECT Os FROM info() WHERE Os = 'windows'",
+            "query": "SELECT int(int=System.TimeCreated.SystemTime) AS time, 3001 AS class_uid, 1 AS activity_id, dict(name=EventData.TargetUserName) AS user, dict(os=dict(type='windows', name='Windows')) AS device, if(condition={SELECT VigilanceLevel FROM server_table(name='Server.userlogon') WHERE Username = EventData.TargetUserName LIMIT 1}[0].VigilanceLevel == 'CRITICAL', then=dict(logon_type=EventData.LogonType, src_endpoint=dict(ip=EventData.IpAddress), process=dict(name=EventData.ProcessName), vigilance_level='CRITICAL'), else=dict(info='Acceso estandard monitorizado', vigilance_level='STANDARD')) AS unmapped FROM watch_evtx(log='Security') WHERE System.EventID.Value = 4624 AND EventData.TargetUserName IN server_table(name='Server.userlogon').Username"
+        },
+        {
+            "name": "LinuxJournalLogons",
+            "precondition": "SELECT Os FROM info() WHERE Os = 'linux'",
+            "query": "LET JournalStream = SELECT parse_json(data=Stdout) AS Entry FROM execve(argv=['journalctl', '-f', '-n', '0', '-o', 'json'], sep='\\n') LET Parsed = SELECT int(int=Entry.__REALTIME_TIMESTAMP / 1000000) AS time, 3001 AS class_uid, 1 AS activity_id, dict(name=parse_string_with_regex(string=Entry.MESSAGE, regex=['for user (?P<User>[^(\\\\s]+)', 'para el usuario (?P<User>[^(\\\\s]+)', 'of user (?P<User>[^.\\\\s]+)']).User) AS user, dict(os=dict(type='linux', name='Linux'), host=Entry._HOSTNAME) AS device, Entry.MESSAGE AS RawMessage, Entry.SYSLOG_IDENTIFIER AS Process FROM JournalStream WHERE Entry.SYSLOG_IDENTIFIER =~ '^(sshd.*|systemd-logind|gdm.*|login|su)$' AND Entry.MESSAGE =~ '(Accepted|session opened|sesión abierta)' SELECT time, class_uid, activity_id, user, device, if(condition={SELECT VigilanceLevel FROM server_table(name='Server.userlogon') WHERE Username = user.name LIMIT 1}[0].VigilanceLevel == 'CRITICAL', then=dict(raw_log=RawMessage, process=Process, vigilance_level='CRITICAL'), else=dict(info='Acceso estandard monitorizado', vigilance_level='STANDARD')) AS unmapped FROM Parsed WHERE user.name IN server_table(name='Server.userlogon').Username"
+        }
+    ]
+}'''
+) FROM scope()

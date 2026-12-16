@@ -23,6 +23,11 @@
     <!-- Paquete de las clases OCSF generadas (ver src/codegen/ocsf-schemas.groovy) -->
     <ocsf.java.package>us.dit.ueba.soar.ocsf</ocsf.java.package>
     <groovy.version>4.0.33</groovy.version>
+    <!-- gRPC (cliente de Velociraptor, ver src/main/proto). Las librerías las gestiona el BOM de Kogito;
+         estas propiedades solo fijan las versiones de protoc y del plugin grpc-java y DEBEN coincidir con las
+         del BOM (mvn help:effective-pom), porque el código generado tiene que corresponder con el runtime -->
+    <grpc.version>1.76.0</grpc.version>
+    <protobuf.version>3.25.5</protobuf.version>
   </properties>
   <dependencyManagement>
     <dependencies>
@@ -99,10 +104,92 @@
       <artifactId>spring-kafka-test</artifactId>
       <scope>test</scope>
     </dependency>
+    <!-- gRPC: cliente de la API de Velociraptor (VelociraptorClient). Versiones gestionadas por el BOM de Kogito -->
+    <dependency>
+      <groupId>io.grpc</groupId>
+      <artifactId>grpc-netty-shaded</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>io.grpc</groupId>
+      <artifactId>grpc-protobuf</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>io.grpc</groupId>
+      <artifactId>grpc-stub</artifactId>
+    </dependency>
+    <!-- El stub generado usa @javax.annotation.Generated -->
+    <dependency>
+      <groupId>org.apache.tomcat</groupId>
+      <artifactId>annotations-api</artifactId>
+      <version>6.0.53</version>
+      <scope>provided</scope>
+    </dependency>
   </dependencies>
 
   <build>
+    <pluginManagement>
+      <plugins>
+        <!-- Solo para VS Code / Eclipse (Maven lo ignora). protobuf-maven-plugin trae su propia configuración
+             para el IDE que lo ejecuta en cada compilación incremental: vacía target/generated-sources/protobuf
+             y el IDE recompila en target/classes sin las clases gRPC, aunque Maven (p.ej. spring-boot:run) las
+             acabe de generar. Con esto el IDE no lo ejecuta: las clases gRPC las genera siempre Maven
+             (mvn generate-sources, compile, spring-boot:run...) y el IDE solo las lee (ver build-helper) -->
+        <plugin>
+          <groupId>org.eclipse.m2e</groupId>
+          <artifactId>lifecycle-mapping</artifactId>
+          <version>1.0.0</version>
+          <configuration>
+            <lifecycleMappingMetadata>
+              <pluginExecutions>
+                <pluginExecution>
+                  <pluginExecutionFilter>
+                    <groupId>org.xolstice.maven.plugins</groupId>
+                    <artifactId>protobuf-maven-plugin</artifactId>
+                    <versionRange>[0.6.1,)</versionRange>
+                    <goals>
+                      <goal>compile</goal>
+                      <goal>compile-custom</goal>
+                    </goals>
+                  </pluginExecutionFilter>
+                  <action>
+                    <ignore />
+                  </action>
+                </pluginExecution>
+              </pluginExecutions>
+            </lifecycleMappingMetadata>
+          </configuration>
+        </plugin>
+      </plugins>
+    </pluginManagement>
+    <extensions>
+      <!-- Detecta el SO (os.detected.classifier) para descargar el protoc adecuado -->
+      <extension>
+        <groupId>kr.motd.maven</groupId>
+        <artifactId>os-maven-plugin</artifactId>
+        <version>1.7.1</version>
+      </extension>
+    </extensions>
     <plugins>
+      <!-- gRPC: genera mensajes y stubs Java a partir de src/main/proto/*.proto
+           (en target/generated-sources/protobuf/java y .../grpc-java) -->
+      <plugin>
+        <groupId>org.xolstice.maven.plugins</groupId>
+        <artifactId>protobuf-maven-plugin</artifactId>
+        <version>0.6.1</version>
+        <configuration>
+          <protocArtifact>com.google.protobuf:protoc:${protobuf.version}:exe:${os.detected.classifier}</protocArtifact>
+          <pluginId>grpc-java</pluginId>
+          <pluginArtifact>io.grpc:protoc-gen-grpc-java:${grpc.version}:exe:${os.detected.classifier}</pluginArtifact>
+        </configuration>
+        <executions>
+          <execution>
+            <goals>
+              <goal>compile</goal>
+              <goal>compile-custom</goal>
+            </goals>
+          </execution>
+        </executions>
+      </plugin>
       <plugin>
         <groupId>org.kie.kogito</groupId>
         <artifactId>kogito-maven-plugin</artifactId>
@@ -122,8 +209,8 @@
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-maven-plugin</artifactId>
       </plugin>
-      <!-- Declara explícitamente la carpeta de los POJOs OCSF generados para que los IDE
-           (VS Code / Eclipse) la reconozcan como código fuente; Maven ya la usa sin esto -->
+      <!-- Declara explícitamente las carpetas de código generado (POJOs OCSF y clases gRPC) para que los IDE
+           (VS Code / Eclipse) las reconozcan como código fuente; Maven ya las usa sin esto -->
       <plugin>
         <groupId>org.codehaus.mojo</groupId>
         <artifactId>build-helper-maven-plugin</artifactId>
@@ -138,6 +225,8 @@
             <configuration>
               <sources>
                 <source>${project.build.directory}/generated-sources/jsonschema2pojo</source>
+                <source>${project.build.directory}/generated-sources/protobuf/java</source>
+                <source>${project.build.directory}/generated-sources/protobuf/grpc-java</source>
               </sources>
             </configuration>
           </execution>

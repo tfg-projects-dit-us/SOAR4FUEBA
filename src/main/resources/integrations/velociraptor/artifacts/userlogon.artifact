@@ -1,0 +1,19 @@
+SELECT upsert_client_artifact(
+    artifact='''{
+  "name": "UEBA.SOAR.userlogon",
+  "description": "Monitoriza inicios de sesion filtrando contra customconf/entities.userlogon en Linux o Windows.",
+  "type": "CLIENT_EVENT",
+  "sources": [
+    {
+      "name": "WindowsLogons",
+      "precondition": "SELECT Os FROM info() WHERE Os = 'windows'",
+      "query": "/* 1. Cargar la lista local de entidades en Windows desde customconf */\nLET Watchlist = parse_json(data=read_file(filename=\"C:\\\\ProgramData\\\\Velociraptor\\\\customconf\\\\entities.userlogon\"))\n\n/* 2. Capturar eventos EVTX indicando la ruta completa en filename */\nSELECT \n  int(int=System.TimeCreated.SystemTime) AS time, \n  3001 AS class_uid, \n  1 AS activity_id, \n  dict(name=EventData.TargetUserName) AS user, \n  dict(os=dict(type='windows', name='Windows')) AS device, \n  dict(\n    logon_type=EventData.LogonType, \n    src_endpoint=dict(ip=EventData.IpAddress), \n    process=dict(name=EventData.ProcessName)\n  ) AS unmapped \nFROM watch_evtx(filename=\"C:\\\\Windows\\\\System32\\\\winevt\\\\Logs\\\\Security.evtx\") \nWHERE System.EventID.Value = 4624 \n  AND EventData.TargetUserName IN Watchlist.username"
+    },
+    {
+      "name": "LinuxLogons",
+      "precondition": "SELECT Os FROM info() WHERE Os = 'linux'",
+      "query": "/* 1. Cargar la lista local de entidades en Linux desde customconf */\nLET Watchlist = parse_json(data=read_file(filename=\"/opt/velociraptor/customconf/entities.userlogon\"))\n\n/* 2. Lectura del stream de journalctl */\nLET JournalStream = SELECT parse_json(data=Stdout) AS Entry \n                    FROM execve(argv=[\"journalctl\", \"-f\", \"-n\", \"0\", \"-o\", \"json\"], sep=\"\\n\")\n\n/* 3. Estructuración en formato OCSF 3001 */\nLET ParsedEvents = SELECT \n  int(int=Entry.__REALTIME_TIMESTAMP / 1000000) AS time, \n  3001 AS class_uid, \n  1 AS activity_id, \n  dict(name=parse_string_with_regex(\n    string=Entry.MESSAGE, \n    regex=[\n      'for user (?P<User>[^(\\s]+)', \n      'para el usuario (?P<User>[^(\\s]+)', \n      'of user (?P<User>[^.\\s]+)', \n      'for (?:invalid user )?(?P<User>\\S+) from ',\n      'Invalid user (?P<User>\\S+)', \n      'Disconnected from user (?P<User>\\S+)'\n    ]\n  ).User) AS user, \n  dict(os=dict(type='linux', name='Linux'), host=Entry._HOSTNAME) AS device, \n  dict(raw_log=Entry.MESSAGE, process=Entry.SYSLOG_IDENTIFIER) AS unmapped \nFROM JournalStream \nWHERE Entry.SYSLOG_IDENTIFIER =~ '^(sshd.*|systemd-logind|gdm.*|login|su)$' \n  AND Entry.MESSAGE =~ '(Accepted|session opened|sesión abierta)'\n\n/* 4. Filtrado local exclusivo */\nSELECT * FROM ParsedEvents \nWHERE user.name IN Watchlist.username"
+    }
+  ]
+}'''
+) FROM scope()
