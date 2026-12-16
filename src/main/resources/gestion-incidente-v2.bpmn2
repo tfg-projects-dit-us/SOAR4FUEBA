@@ -143,24 +143,30 @@
       </dataInputAssociation>
     </serviceTask>
     <serviceTask id="_5526E417-2590-4FBE-8BE4-3A1CCF44C039" name="Reajustar Logs" implementation="Java" operationRef="_LogsService_ajustarLogs_ServiceOperation" drools:serviceimplementation="Java" drools:serviceinterface="us.dit.ueba.soar.services.wih.VelociraptorClient" drools:serviceoperation="changeLogLevel4User">
+      <extensionElements>
+        <drools:onEntry-script scriptFormat="http://www.java.com/java">
+          <drools:script>kcontext.setVariable(&quot;level&quot;, &quot;STANDARD&quot;);</drools:script>
+        </drools:onEntry-script>
+      </extensionElements>
       <incoming>_94B79310-9C23-4015-886D-41DF5E468A72</incoming>
       <outgoing>_5E271B0A-46A4-4EFD-A09E-2399E47819BA</outgoing>
-      <ioSpecification id="_141C11CC-9527-44B3-9EC1-E5DF65B8DE01">
-        <dataInput id="_1954E0FD-02B2-486D-AEE4-A641A6DCC482" name="level" drools:dtype="String" itemSubjectRef="incidenciaType" />
-        <dataInput id="_9007F476-29FC-4EBF-A5CA-F436EAAE5AF9" name="user" drools:dtype="String" itemSubjectRef="incidenciaType" />
-        <inputSet id="_48E0519F-1CB9-4D0E-ACFB-C3E4BB018075">
-          <dataInputRefs>_1954E0FD-02B2-486D-AEE4-A641A6DCC482</dataInputRefs>
-          <dataInputRefs>_9007F476-29FC-4EBF-A5CA-F436EAAE5AF9</dataInputRefs>
+      <ioSpecification id="_D2C1D793-637D-4478-A438-93BA4A002155">
+        <dataInput id="_E8B56E32-2B56-451B-8A30-05D7CE1DB1D9" name="level" drools:dtype="String" itemSubjectRef="incidenciaType" />
+        <dataInput id="_80475229-C4A6-4146-A558-5E80914A75BB" name="user" drools:dtype="String" itemSubjectRef="incidenciaType" />
+        <inputSet id="_71EE0A37-78CA-43AC-B260-BFADD8B3988E">
+          <dataInputRefs>_E8B56E32-2B56-451B-8A30-05D7CE1DB1D9</dataInputRefs>
+          <dataInputRefs>_80475229-C4A6-4146-A558-5E80914A75BB</dataInputRefs>
         </inputSet>
-        <outputSet id="_2ACEA63C-C92E-43D0-B413-3B664F37DE33" />
+        <outputSet id="_45892B14-FEA8-4065-97A8-0D5202118C1D">
+        </outputSet>
       </ioSpecification>
-      <dataInputAssociation id="_31ADBDFB-6102-46EE-B15C-BC103AF1B0F0">
+      <dataInputAssociation id="_8DD0DCE4-8C54-44CD-A81C-C19DEA9A8242">
         <sourceRef>_C4DF1F3F-06A9-4F2E-8C59-EC7B4068D3EA</sourceRef>
-        <targetRef>_1954E0FD-02B2-486D-AEE4-A641A6DCC482</targetRef>
+        <targetRef>_E8B56E32-2B56-451B-8A30-05D7CE1DB1D9</targetRef>
       </dataInputAssociation>
-      <dataInputAssociation id="_359110E8-9093-450C-8A6B-90A8FA55D6AC">
+      <dataInputAssociation id="_152D9655-9FF3-4643-8128-7126465715BF">
         <sourceRef>_8B197D26-0DC5-4A67-A81A-530719BA7400</sourceRef>
-        <targetRef>_9007F476-29FC-4EBF-A5CA-F436EAAE5AF9</targetRef>
+        <targetRef>_80475229-C4A6-4146-A558-5E80914A75BB</targetRef>
       </dataInputAssociation>
     </serviceTask>
     <serviceTask id="_A6E9756B-C2B8-4EE4-A323-63446689071F" name="Ajustar logs" implementation="Java" operationRef="_LogsService_ajustarLogs_ServiceOperation" drools:serviceimplementation="Java" drools:serviceinterface="us.dit.ueba.soar.services.wih.VelociraptorClient" drools:serviceoperation="changeLogLevel4User">
