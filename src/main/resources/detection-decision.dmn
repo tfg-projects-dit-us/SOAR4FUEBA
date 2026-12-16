@@ -532,7 +532,7 @@
           <text>false</text>
         </outputEntry>
         <outputEntry id="_BA4843CA-FF7C-48FB-B879-4EA3B40EADB0">
-          <text>&quot;NORMAL&quot;</text>
+          <text>&quot;STANDARD&quot;</text>
         </outputEntry>
         <annotationEntry>
           <text>//Se propone cerrar el estudio</text>
@@ -648,7 +648,7 @@
           <text>false</text>
         </outputEntry>
         <outputEntry id="_A6D8CE29-DF16-4EE5-A349-E30D804A7449">
-          <text>&quot;MEDIUM&quot;</text>
+          <text>&quot;SUSPICIOUS&quot;</text>
         </outputEntry>
         <annotationEntry>
           <text></text>
@@ -764,7 +764,7 @@
           <text>false</text>
         </outputEntry>
         <outputEntry id="_813CB84C-3A19-4C1C-BA01-9CE00378FD6F">
-          <text>&quot;HIGH&quot;</text>
+          <text>&quot;CRITICAL&quot;</text>
         </outputEntry>
         <annotationEntry>
           <text></text>

@@ -59,6 +59,7 @@ public class VelociraptorClient {
      * @param user  usuario cuyo nivel se cambia
      */
     public void changeLogLevel4User(String level, String user) {
+        LOG.info("Cambiando el nivel de vigilancia de {} a {} en todos los artefactos", user, level);
         if (user == null || user.isBlank()) {
             throw new IllegalArgumentException("Falta el usuario al que cambiar el nivel de vigilancia");
         }
@@ -69,7 +70,6 @@ public class VelociraptorClient {
         } else {
             for (String evidencia : evidencias) {
                 LOG.info("Velociraptor: nivel {} para el usuario {} en Server.{}", level, user, evidencia);
-                vqlService.deleteUser(evidencia, user);
                 vqlService.addUser(evidencia, user, level);
             }
         }

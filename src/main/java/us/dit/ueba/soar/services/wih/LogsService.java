@@ -55,6 +55,7 @@ public class LogsService {
                 level);
         validar(incidencia);
         logDetectionFinding(incidencia);
+        
     }
 
     /** Comprueba que la incidencia es un Detection Finding OCSF válido. */

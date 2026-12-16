@@ -117,8 +117,9 @@ public class VqlService implements VqlInterface {
     /**
      * Envía la consulta para añadir el usuario a la tabla Server.<tipo de evidencia>.
      * Si el nivel recibido no está configurado, utiliza STANDARD.
-     */
+     
     public void addUser(String evidenceType, String username, String vigilanceLevel) {
+
         String type = validatedEvidenceType(evidenceType);
         // Sustituir un nivel no reconocido por STANDARD.
         if (!isValidVigilanceLevel(vigilanceLevel)) {
@@ -145,8 +146,41 @@ public class VqlService implements VqlInterface {
             throw operationError("Error executing user operation by gRPC", e);
         }
     }
+     */
+       public void addUser(String evidenceType, String username, String vigilanceLevel) {
+        String type = validatedEvidenceType(evidenceType);
+        // Sustituir un nivel no reconocido por STANDARD.
+        if (!isValidVigilanceLevel(vigilanceLevel)) {
+            log.error("Invalid vigilance level: " + vigilanceLevel + " it will be set to STANDARD");
+            vigilanceLevel = "STANDARD";
+        }
+        String selectedLevel = vigilanceLevel.toUpperCase(Locale.ROOT);
+        // Los valores viajan como variables de entorno (env) para no insertarlos en el texto VQL.
+        String query = "SELECT * FROM Artifact.UEBA.SOAR.ManageEntity(\n"
+                + "  Action=\"ADD\",\n"
+                + "  Evidence=TargetEvidence,\n"
+                + "  Username=TargetUser,\n"
+                + "  VigilanceLevel=TargetLevel\n"
+                + ")";
+            try {
+                VQLCollectorArgs args = new ArgsBuilder(query)
+                        .setName(type + "_openc2_soar_add_user")
+                        .setVariable("TargetEvidence", type)
+                        .setVariable("TargetUser", username)
+                        .setVariable("TargetLevel", selectedLevel)
+                        .buildArgs();
+                send(args);
 
-    /** Envía la consulta para retirar el usuario de la tabla Server.<tipo de evidencia>. */
+                log.info("Adding user {} to {} monitoring in Velociraptor!", username, evidenceType);
+
+            } catch (Exception e) {
+                throw operationError("Error executing user operation by gRPC", e);
+            }
+       }
+
+
+
+    /** Envía la consulta para retirar el usuario de la tabla Server.<tipo de evidencia>. 
     public void deleteUser(String evidenceType, String username) {
         String type = validatedEvidenceType(evidenceType);
         String name = type + "_openc2_soar_delete_user";
@@ -166,7 +200,30 @@ public class VqlService implements VqlInterface {
         } catch (Exception e) {
             throw operationError("Error executing user operation by gRPC", e);
         }
-    }
+    }*/
+        public void deleteUser(String evidenceType, String username){
+        String type = validatedEvidenceType(evidenceType);
+       
+        // Los valores viajan como variables de entorno (env) para no insertarlos en el texto VQL.
+        String query = "SELECT * FROM Artifact.UEBA.SOAR.ManageEntity(\n"
+                + "  Action=\"REMOVE\",\n"
+                + "  Evidence=TargetEvidence,\n"
+                + "  Username=TargetUser\n"
+                + ")";
+        try {
+            VQLCollectorArgs args = new ArgsBuilder(query)
+                    .setName(type + "_openc2_soar_delete_user")
+                    .setVariable("TargetEvidence", type)
+                    .setVariable("TargetUser", username)
+                    .buildArgs();
+            send(args);
+
+            log.info("Removing user {} from {} monitoring in Velociraptor!", username, evidenceType);
+
+        } catch (Exception e) {
+            throw operationError("Error executing user operation by gRPC", e);
+        }
+       }
 
     /** Comprueba el tipo y devuelve su nombre en minúsculas para usarlo en la petición. */
     private String validatedEvidenceType(String evidenceType) {

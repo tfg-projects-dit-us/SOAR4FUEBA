@@ -10675,10 +10675,8 @@
         "activity_id",
         "category_uid",
         "class_uid",
-        "cloud",
         "finding_info",
         "metadata",
-        "osint",
         "severity_id",
         "time",
         "type_uid"

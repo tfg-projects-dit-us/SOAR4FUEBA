@@ -1,0 +1,32 @@
+{
+  "name": "UEBA.SOAR.ManageEntity",
+  "description": "Artefacto de SERVIDOR que actualiza la tabla del servidor y propaga los cambios a todos los clientes.",
+  "type": "SERVER",
+  "parameters": [
+    {
+      "name": "Action",
+      "default": "ADD",
+      "description": "Accion: ADD o REMOVE"
+    },
+    {
+      "name": "Evidence",
+      "default": "userlogon",
+      "description": "Tipo de evidencia (ej. userlogon)"
+    },
+    {
+      "name": "Username",
+      "default": "",
+      "description": "Nombre de usuario"
+    },
+    {
+      "name": "VigilanceLevel",
+      "default": "CRITICAL",
+      "description": "Nivel de vigilancia (CRITICAL o STANDARD)"
+    }
+  ],
+  "sources": [
+    {
+      "query": "/* 1. Ruta de la tabla maestra en el servidor */\nLET ServerFile = \"/etc/velociraptor/server_tables/entities.\" + Evidence\n\n/* 2. Crear la carpeta si no existe en el servidor */\nLET _ <= SELECT * FROM execve(argv=[\"mkdir\", \"-p\", \"/etc/velociraptor/server_tables\"])\n\n/* 3. Leer lista actual y filtrar para excluir al usuario objetivo */\nLET FileData = read_file(filename=ServerFile)\nLET FilteredList = SELECT username, vigilance_level FROM foreach(\n  row=parse_json(data=FileData),\n  query={ SELECT username, vigilance_level FROM scope() WHERE username != Username }\n)\n\n/* 4. Crear la fila del usuario solo si la accion es ADD */\nLET AddedUser = SELECT Username AS username, VigilanceLevel AS vigilance_level \n                FROM scope() \n                WHERE Action = 'ADD'\n\n/* 5. Combinar listas iterando sobre ambas consultas (equivalente nativo VQL a UNION) */\nLET UpdatedUsers = SELECT * FROM foreach(\n  row=[FilteredList, AddedUser],\n  query={ SELECT * FROM row }\n)\n\n/* 6. Serializar a JSON y guardar en la tabla del servidor */\nLET JsonContent = serialize(item={ SELECT * FROM UpdatedUsers }, format=\"json\")\nLET _ <= SELECT write_file(dest=ServerFile, data=JsonContent) FROM scope()\n\n/* 7. Propagar inmediatamente a todos los clientes activos */\nSELECT collect_client(\n  client_id=client_id,\n  artifacts=[\"UEBA.SOAR.UpdateEntities\"],\n  env=dict(\n    Evidence=Evidence,\n    Content=JsonContent\n  )\n) FROM clients()"
+    }
+  ]
+}

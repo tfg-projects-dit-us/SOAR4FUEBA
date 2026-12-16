@@ -29,6 +29,10 @@ public final class VqlQueries {
 
     }
 
+
+
+    
+
     /** Devuelve la consulta para retirar un usuario de la tabla de monitorización. */
     public static String deleteUser() {
         return "SELECT remove_server_table(name=TableName,condition=\"Username = '\" + TargetUser + \"'\") FROM scope()";
