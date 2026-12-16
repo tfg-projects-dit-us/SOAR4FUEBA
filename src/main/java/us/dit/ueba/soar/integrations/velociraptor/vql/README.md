@@ -1,6 +1,15 @@
 # Paquete `vql`: peticiones a Velociraptor
 
-Este paquete envía peticiones a Velociraptor desde el consumer: registrar un artefacto de evidencia, activar su monitorización y añadir o retirar usuarios vigilados.
+> ⚠️ **Solución temporal.** Que los procesos del SOAR manejen directamente un cliente de Velociraptor **no es la idea del proyecto**. Se ha hecho así de forma temporal, para poder probar el ciclo completo cuanto antes.
+>
+> En la arquitectura prevista, el SOAR no conoce las herramientas de los equipos: emite comandos OpenC2 y un componente aparte los traduce para cada herramienta.
+>
+> - **Este paquete**, con todo el código de Velociraptor (cliente gRPC, consultas VQL, artefactos y certificados), **debería ir en otro proyecto: [openc2consumer](https://github.com/tfg-projects-dit-us/openc2consumer)**. Ese proyecto recibe los comandos OpenC2 y los ejecuta en Velociraptor.
+> - **En este proyecto (SOAR4FUEBA)** habrá que integrar el código de **[openc2producer](https://github.com/tfg-projects-dit-us/openc2producer)**, para que los procesos emitan comandos OpenC2 en lugar de llamar a Velociraptor.
+>
+> Esta separación en componentes **aún está pendiente**, porque en ella participan varios desarrolladores.
+
+Este paquete envía peticiones a Velociraptor desde el SOAR: registrar un artefacto de evidencia, activar su monitorización y añadir o retirar usuarios vigilados (o cambiar su nivel de vigilancia).
 
 En todos los casos la petición es una **consulta VQL** (el lenguaje de consultas de Velociraptor). Se envía por **gRPC** al método `Query` de la API del servidor. El paquete no implementa la comunicación gRPC: la delega en clases generadas automáticamente. Lo que aporta es **qué consulta enviar, con qué variables y cómo**.
 
@@ -12,14 +21,14 @@ Las clases que intervienen son de dos tipos: las **generadas** a partir del cont
 
 ### 1.1 Clases generadas (gRPC / Protocol Buffers)
 
-Se generan al compilar (`mvn generate-sources`) a partir de [`src/main/proto/api.proto`](../../../../../../../../proto/api.proto) y se escriben en `target/generated-sources/protobuf/`, paquete `us.dit.ueba.openc2consumer.integrations.velociraptor.proto`. **No se editan a mano**: si hay que cambiar algo, se cambia el `.proto`. Los detalles de la generación están en [`grpc.md`](../../../../../../../../../../grpc.md).
+Se generan en cada build (fase `generate-sources`; para generarlas solas, `mvn generate-sources`) a partir de [`src/main/proto/api.proto`](../../../../../../../../proto/api.proto). Se escriben en `target/generated-sources/protobuf/`, en el paquete `us.dit.ueba.soar.integrations.velociraptor`, el que fija la opción `java_package` del `.proto`. Con `java_multiple_files = true`, cada mensaje es una clase independiente. **No se editan a mano**: si hay que cambiar algo, se cambia el `.proto`. Los detalles de la generación (plugin, versiones de gRPC y protobuf) están en el apartado [Cliente Velociraptor de versiones.md](../../../../../../../../../../versiones.md#cliente-velociraptor).
 
 | Clase | Generada por | Qué representa |
 |---|---|---|
-| `Api.VQLCollectorArgs` | `protoc` | **La petición completa**: una o varias consultas y sus variables. También admite límites (`timeout`, `max_row`, `max_wait`, `ops_per_second`, `org_id`), que este proyecto no usa. |
-| `Api.VQLRequest` | `protoc` | **Una consulta**: un nombre (`Name`) y el texto VQL (`VQL`). |
-| `Api.VQLEnv` | `protoc` | **Una variable**: par `key`/`value`. Dentro de la consulta VQL se usa como una variable más, por su nombre. |
-| `Api.VQLResponse` | `protoc` | **Un fragmento de respuesta**. El servidor envía varios: filas en JSON (`Response`), columnas, mensajes de log (`log`), etc. |
+| `VQLCollectorArgs` | `protoc` | **La petición completa**: una o varias consultas y sus variables. También admite límites (`timeout`, `max_row`, `max_wait`, `ops_per_second`, `org_id`), que este proyecto no usa. |
+| `VQLRequest` | `protoc` | **Una consulta**: un nombre (`Name`) y el texto VQL (`VQL`). |
+| `VQLEnv` | `protoc` | **Una variable**: par `key`/`value`. Dentro de la consulta VQL se usa como una variable más, por su nombre. |
+| `VQLResponse` | `protoc` | **Un fragmento de respuesta**. El servidor envía varios: filas en JSON (`Response`), columnas, mensajes de log (`log`), etc. |
 | `APIGrpc` | `protoc-gen-grpc-java` | Punto de entrada del servicio `proto.API`. Fabrica los stubs (`newBlockingStub`, `newStub`). |
 | `APIGrpc.APIBlockingStub` | `protoc-gen-grpc-java` | **Cliente síncrono**. `query(VQLCollectorArgs)` devuelve un `Iterator<VQLResponse>` (*server streaming*). |
 
@@ -31,18 +40,19 @@ Los mensajes de Protocol Buffers son **inmutables** y se construyen con `newBuil
 
 | Clase | Papel |
 |---|---|
-| `VqlInterface` | **Contrato** de las operaciones que el resto del consumer puede pedir a Velociraptor. No sabe nada de gRPC ni de VQL. |
+| `VqlInterface` | **Contrato** de las operaciones que el resto del SOAR puede pedir a Velociraptor. No sabe nada de gRPC ni de VQL. |
 | `VqlService` | **Orquestador** (`@Service("vqlService")`). Implementa `VqlInterface`: valida los datos, obtiene la consulta, construye la petición, la envía y procesa las respuestas. Es la única clase que habla con el stub gRPC. |
-| `VqlQueries` | **Catálogo de consultas**. Devuelve el texto VQL de cada operación. No envía nada ni conoce gRPC. Las consultas fijas están en el código; la de registro de artefacto se lee de un fichero `.artifact`. Excepción: las consultas de `addUser` y `deleteUser` se escriben ahora directamente en `VqlService` (ver [§7](#7-limitaciones-conocidas)). |
+| `VqlQueries` | **Catálogo de consultas**. Devuelve el texto VQL de cada operación. No envía nada ni conoce gRPC. Las consultas fijas están en el código; la de registro de artefacto se lee de un fichero `.artifact`. Hoy las consultas de `addUser` y `deleteUser` están, de forma provisional, en `VqlService` (ver la [nota final](#nota-consultas-provisionales-de-adduser-y-deleteuser)). |
 | `ArgsBuilder` | **Constructor de peticiones** (patrón *Builder*). Junta texto VQL, nombre y variables en un `VQLCollectorArgs`. Oculta los builders de Protocol Buffers. |
 
 **Fuera del paquete, pero necesarias:**
 
 | Clase | Papel |
 |---|---|
-| `velociraptor.VelociraptorConfig` | Crea el `ManagedChannel` (host/puerto, con TLS mutuo) y el `APIBlockingStub` como beans de Spring. Se activa con cualquier perfil distinto de `test`. Ver [§6](#6-configuración-de-seguridad). |
-| `velociraptor.config.EvidenceTypes` | Lista de evidencias admitidas (`ueba.evidences`), en minúsculas. |
-| `velociraptor.config.VigilanceLevels` | Lista de niveles de vigilancia admitidos (`ueba.user.vigilancelevels`), en mayúsculas. |
+| `integrations.velociraptor.VelociraptorConfig` | Crea el `ManagedChannel` (host/puerto, con TLS mutuo) y los stubs `APIBlockingStub` y `APIStub` como beans de Spring. Se activa con cualquier perfil distinto de `test`. Ver [§6](#6-configuración-de-seguridad). |
+| `config.EvidenceTypes` | Lista de evidencias admitidas (`ueba.evidences`), en minúsculas. |
+| `config.VigilanceLevels` | Lista de niveles de vigilancia admitidos (`ueba.user.vigilancelevels`), en mayúsculas. |
+| `services.wih.VelociraptorClient` | **Quien usa el paquete.** Es la clase que llaman las tareas de servicio de los procesos BPMN. Depende solo de `VqlInterface` (ver [§4.1](#41-uso-desde-los-procesos)). |
 
 ### 1.3 La filosofía
 
@@ -52,6 +62,8 @@ Cada clase tiene una sola responsabilidad y depende solo de lo imprescindible:
 - **Qué VQL lo hace**: `VqlQueries`, solo texto.
 - **Cómo se empaqueta**: `ArgsBuilder`, de texto y variables a mensaje protobuf.
 - **Cómo se envía y qué se hace con la respuesta**: `VqlService`, junto con el stub gRPC.
+
+Los procesos no conocen Velociraptor: `VelociraptorClient` solo ve `VqlInterface`. Así se puede cambiar la forma de hablar con Velociraptor (otras consultas, otros artefactos o, en el futuro, OpenC2) sin tocar los procesos ni las tareas de servicio. Esta separación es la base del diseño y se mantiene.
 
 Las consultas VQL son **plantillas con variables**: los datos concretos (usuario, evidencia, nivel, artefacto) no se pegan al texto, sino que viajan como `VQLEnv`. Así el texto VQL es fijo y reutilizable, y un valor con comillas no puede romper la consulta ni inyectar VQL.
 
@@ -102,6 +114,10 @@ classDiagram
     }
 
     namespace Proyecto_config {
+        class VelociraptorClient {
+            <<Component>>
+            +changeLogLevel4User(level, user)
+        }
         class VelociraptorConfig {
             <<Configuration>>
             +velociraptorChannel() ManagedChannel
@@ -144,6 +160,7 @@ classDiagram
         }
     }
 
+    VelociraptorClient --> VqlInterface : usa
     VqlInterface <|.. VqlService : implementa
     VqlService ..> VqlQueries : obtiene el texto VQL
     VqlService ..> ArgsBuilder : construye la petición
@@ -161,8 +178,10 @@ classDiagram
 
 Cómo leerlo:
 
-- **`Proyecto_vql`** y **`Proyecto_config`** son código de este proyecto. **`Generado_gRPC`** son las clases que produce el compilador a partir de `api.proto`.
+- **`Proyecto_vql`** y **`Proyecto_config`** son código de este proyecto (`Proyecto_config` agrupa las clases de fuera del paquete). **`Generado_gRPC`** son las clases que produce el compilador a partir de `api.proto`.
+- `VelociraptorClient` solo conoce `VqlInterface`.
 - `VqlService` es la única clase que toca el stub gRPC. Las demás clases del paquete no dependen de la red.
+- `VqlQueries.addUser()` y `VqlQueries.deleteUser()` aparecen porque siguen en el código, pero hoy no se usan (ver la [nota final](#nota-consultas-provisionales-de-adduser-y-deleteuser)).
 - `ArgsBuilder` es la única clase que construye mensajes protobuf.
 - Las flechas discontinuas (`..>`) son dependencias de uso; las continuas (`-->`), referencias que la clase guarda como atributo.
 
@@ -182,7 +201,7 @@ flowchart LR
 ```
 
 1. **Validar**. `validatedEvidenceType` comprueba que la evidencia está en `ueba.evidences` y la pasa a minúsculas. Si no está, lanza `IllegalArgumentException`. En `addUser`, un nivel que no está en `ueba.user.vigilancelevels` se sustituye por `STANDARD`.
-2. **Obtener el texto VQL**. Es una plantilla que usa variables (`TargetEvidence`, `TargetUser`…) sin conocer sus valores. Para `sendNewArtefact` y `startMonitoring` la da `VqlQueries`; para `addUser` y `deleteUser` está escrita en el propio `VqlService` y llama al artefacto `UEBA.SOAR.ManageEntity`:
+2. **Obtener el texto VQL**. Es una plantilla que usa variables (`TargetEvidence`, `TargetUser`…) sin conocer sus valores. Para `sendNewArtefact` y `startMonitoring` la da `VqlQueries`. Para `addUser` y `deleteUser`, provisionalmente, está escrita en el propio `VqlService` (ver la [nota final](#nota-consultas-provisionales-de-adduser-y-deleteuser)) y llama al artefacto `UEBA.SOAR.ManageEntity`:
    ```sql
    SELECT * FROM Artifact.UEBA.SOAR.ManageEntity(
      Action="ADD",
@@ -210,7 +229,7 @@ flowchart LR
 ```mermaid
 sequenceDiagram
     autonumber
-    actor C as Cliente (consumer)
+    actor C as VelociraptorClient
     participant S as VqlService
     participant B as ArgsBuilder
     participant G as APIBlockingStub<br/>(generado)
@@ -270,14 +289,16 @@ El artefacto de servidor `UEBA.SOAR.ManageEntity` (definido en [`manageentity.ar
 Lo que hace, paso a paso:
 
 1. Calcula la ruta del fichero maestro: `/etc/velociraptor/server_tables/entities.<Evidence>`, y crea la carpeta si no existe.
-2. Lee el fichero y **quita** la fila de `Username` si estaba.
-3. Si `Action = ADD`, **añade** la fila `{username, vigilance_level}`. Así `ADD` sirve tanto para dar de alta como para cambiar el nivel, y `REMOVE` deja la lista sin el usuario.
-4. Serializa la lista a JSON y la **guarda** en el fichero del servidor.
-5. **Propaga** el contenido a todos los clientes con `collect_client(... artifacts=["UEBA.SOAR.UpdateEntities"], env=dict(Evidence, Content))`, que actualiza la copia local de cada endpoint.
+2. Lee el fichero. Si no existe o está vacío, parte de una lista vacía (`read_file(...) || "[]"`).
+3. **Quita** de la lista la fila del usuario, si estaba.
+4. Si `Action = ADD`, **añade** la fila `{username, vigilance_level}`. Así `ADD` sirve tanto para dar de alta como para cambiar el nivel, y `REMOVE` deja la lista sin el usuario. Las dos partes se unen con el plugin `chain`.
+5. Serializa la lista a JSON y la **guarda** en el fichero del servidor.
+6. **Propaga** el contenido a todos los clientes con `collect_client(... artifacts=["UEBA.SOAR.UpdateEntities"], env=dict(Evidence, Content))`, que actualiza la copia local de cada endpoint. Devuelve una fila por cliente (`client_id` y la colección lanzada).
 
 Cosas a tener en cuenta:
 
-- En VQL, `LET x = SELECT ...` es **perezoso**: no se ejecuta hasta que alguien usa `x`. Las líneas que solo producen efectos (`mkdir`, `write_file`) usan `LET _ <= SELECT ...` para forzar su ejecución. Si se cambia el artefacto, hay que mantener ese `<=`.
+- En VQL, `LET x = ...` es **perezoso**: se vuelve a evaluar cada vez que se usa `x`. Por eso todas las variables del artefacto usan `LET x <= ...`, que lo evalúa **una sola vez**. Así se garantiza que se ejecutan las líneas que solo producen efectos (`mkdir`, `write_file`) y que la lista no se recalcula para cada cliente. Si se cambia el artefacto, hay que mantener los `<=`.
+- Dentro de `foreach(row=..., query={...})`, cada elemento se llama `_value`, no `row`. Escribir `SELECT * FROM row` da el error `Plugin row not found`.
 - El usuario de la API necesita permisos para ejecutar comandos (`execve`), escribir ficheros (`write_file`) y lanzar colecciones (`collect_client`).
 - El proceso de Velociraptor tiene que poder escribir en `/etc/velociraptor/server_tables`.
 - Cambiar `manageentity.artifact` en el proyecto **no cambia el servidor**: hay que volver a desplegarlo.
@@ -291,10 +312,16 @@ Cosas a tener en cuenta:
 |---|---|---|---|
 | `sendNewArtefact(ev)` | `newArtifact(ev, artifactsPath)`: lee `<artifacts.path>/<ev>.artifact` | `<ev>_openc2_soar_new_artefact` | — |
 | `startMonitoring(ev)` | `startMonitoring()` | `<ev>_openc2_soar_start_monitoring` | `ArtifactName = UEBA.SOAR.<ev>` |
-| `addUser(ev, user[, nivel])` | En `VqlService`: `Artifact.UEBA.SOAR.ManageEntity(Action="ADD", …)` | `<ev>_openc2_soar_add_user` | `TargetEvidence = <ev>`, `TargetUser`, `TargetLevel` |
-| `deleteUser(ev, user)` | En `VqlService`: `Artifact.UEBA.SOAR.ManageEntity(Action="REMOVE", …)` | `<ev>_openc2_soar_delete_user` | `TargetEvidence = <ev>`, `TargetUser` |
+| `addUser(ev, user[, nivel])` | En `VqlService` (provisional): `Artifact.UEBA.SOAR.ManageEntity(Action="ADD", …)` | `<ev>_openc2_soar_add_user` | `TargetEvidence = <ev>`, `TargetUser`, `TargetLevel` |
+| `deleteUser(ev, user)` | En `VqlService` (provisional): `Artifact.UEBA.SOAR.ManageEntity(Action="REMOVE", …)` | `<ev>_openc2_soar_delete_user` | `TargetEvidence = <ev>`, `TargetUser` |
 
-`addUser(ev, user)` sin nivel equivale a `addUser(ev, user, "STANDARD")`. Un nivel que no esté en `ueba.user.vigilancelevels` también se sustituye por `STANDARD` (y se registra un error en el log).
+`addUser(ev, user)` sin nivel equivale a `addUser(ev, user, "STANDARD")`. Un nivel que no esté en `ueba.user.vigilancelevels` también se sustituye por `STANDARD` (y se registra un error en el log). Como `ManageEntity` quita al usuario antes de añadirlo, `addUser` también sirve para **cambiar** el nivel de un usuario que ya estaba vigilado.
+
+### 4.1 Uso desde los procesos
+
+Los procesos BPMN no llaman a este paquete directamente. Sus tareas de servicio ("Ajustar logs" y "Reajustar logs" en `gestion_incidente_v2`) llaman a `VelociraptorClient.changeLogLevel4User(level, user)`. Ese método recorre todas las evidencias de `ueba.evidences` y, para cada una, llama a `VqlInterface.addUser(evidencia, user, level)`. Así el nivel del usuario se cambia en todos los artefactos desplegados.
+
+Antes el método retiraba al usuario (`deleteUser`) y luego lo volvía a añadir, porque `add_server_table` duplicaba la fila. Con `ManageEntity` basta con `addUser`.
 
 Convenciones de nombres que relacionan las piezas para una evidencia `<ev>`:
 
@@ -325,7 +352,7 @@ Convenciones de nombres que relacionan las piezas para una evidencia `<ev>`:
        }
    }
    ```
-4. **Test** en `VqlServiceTest`: con el `APIBlockingStub` simulado, comprueba el nombre, el texto y las variables del `VQLCollectorArgs` enviado.
+4. **Test**: con el `APIBlockingStub` simulado (Mockito), comprueba el nombre, el texto y las variables del `VQLCollectorArgs` enviado. Todavía no existe un `VqlServiceTest`; hoy solo se prueba `VelociraptorClient` ([VelociraptorClientTest](../../../../../../../../../test/java/us/dit/ueba/soar/services/wih/VelociraptorClientTest.java)), con `VqlInterface` simulada.
 
 ---
 
@@ -621,5 +648,19 @@ openssl x509 -in fichero.crt -noout -enddate
 
 - **Solo se procesan los logs de la respuesta.** Las filas que devuelve la consulta (`VQLResponse.getResponse()`) se descartan, así que una operación de consulta que necesite datos tendría que ampliar `logServerResponses`.
 - **No se fija `timeout` ni `max_wait`** en `VQLCollectorArgs`. Una consulta que no termine dejaría bloqueado el hilo que recorre el iterador.
-- **Consultas de usuarios fuera de `VqlQueries`.** El texto VQL de `addUser` y `deleteUser` está en `VqlService`, no en el catálogo. `VqlQueries.addUser()` y `VqlQueries.deleteUser()` siguen existiendo, pero son de la versión anterior (tablas `Server.<ev>` con `add_server_table`/`remove_server_table`) y ya no se usan.
-- **Primera ejecución de `ManageEntity`.** Si `entities.<ev>` aún no existe en el servidor, `read_file` devuelve una cadena vacía; falta comprobar que `parse_json` no falla en ese caso.
+- **`ManageEntity` sin probar del todo en el servidor.** La versión actual del artefacto (con `chain`, `<=` y la lista vacía inicial) falta por validar en Velociraptor, en especial la escritura del fichero con `write_file`. Si esa función no existiera, la alternativa es `copy(filename=JsonContent, accessor="data", dest=ServerFile)`.
+- **`artifacts.path` en `application.properties`.** Su valor actual (`integrations\velociraptor\artifacts`) usa barras invertidas, que en un `.properties` son caracteres de escape. Además, `VqlQueries.newArtifact` lo trata como una ruta del sistema de ficheros, no del classpath. Conviene revisarlo antes de usar `sendNewArtefact`.
+
+---
+
+## Nota: consultas provisionales de `addUser` y `deleteUser`
+
+Lo que hacen ahora `addUser` y `deleteUser` (escribir la consulta a `UEBA.SOAR.ManageEntity` directamente en `VqlService`) es **provisional y desaparecerá**. Se hizo así para probar cuanto antes la gestión de usuarios con ficheros, después de comprobar que los artefactos de los endpoints no pueden leer las tablas del servidor.
+
+Lo que **se mantiene** es la filosofía de trabajo con la interfaz: los procesos y `VelociraptorClient` solo dependen de `VqlInterface`, y cada clase del paquete conserva su responsabilidad (§1.3). Cuando se sustituya esta solución provisional, los cambios quedarán dentro del paquete y no afectarán a quien usa la interfaz.
+
+Mientras tanto:
+
+- `VqlQueries.addUser()` y `VqlQueries.deleteUser()` siguen en el código, pero son de la versión anterior (tablas `Server.<ev>` con `add_server_table`/`remove_server_table`) y no se usan.
+- En `VqlService` se conservan comentadas las versiones anteriores de `addUser` y `deleteUser`.
+- Los comentarios Javadoc de `VqlInterface.deleteUser` y de `VelociraptorClient.changeLogLevel4User` hablan todavía de la tabla `Server.<ev>`.

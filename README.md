@@ -83,6 +83,26 @@ Cosas a tener en cuenta:
 
 ## Cómo funciona
 
+> ⚠️ **Arquitectura prevista y versión de prueba inicial.** La arquitectura del sistema está pensada, pero lo que hay ahora es una **versión de prueba inicial más simple**, que no depende de componentes pendientes de integrar.
+>
+> - **Arquitectura prevista.** El SOAR no conoce las herramientas que actúan sobre los equipos: los procesos emiten **comandos OpenC2**, y otro componente los recibe y los ejecuta en cada herramienta, por ejemplo Velociraptor. En este proyecto habrá que integrar el código de **[openc2producer](https://github.com/tfg-projects-dit-us/openc2producer)**, y todo lo relativo a Velociraptor irá en **[openc2consumer](https://github.com/tfg-projects-dit-us/openc2consumer)**.
+> - **Versión de prueba actual.** Para probar el ciclo completo cuanto antes, los procesos manejan **directamente un cliente de Velociraptor** (`VelociraptorClient` y el paquete [vql](src/main/java/us/dit/ueba/soar/integrations/velociraptor/vql/README.md)). **No es la idea del proyecto**: es una solución temporal, y ese código debería ir en openc2consumer.
+>
+> La separación en componentes **aún está pendiente**, porque en ella participan varios desarrolladores.
+
+```mermaid
+flowchart LR
+    subgraph Prevista["Arquitectura prevista"]
+        P1["SOAR4FUEBA<br/>procesos + openc2producer"] -->|"comandos OpenC2"| C1["openc2consumer"]
+        C1 -->|"gRPC / VQL"| V1["Velociraptor<br/>(u otras herramientas)"]
+    end
+    subgraph Actual["Versión de prueba actual"]
+        P2["SOAR4FUEBA<br/>procesos + cliente Velociraptor"] -->|"gRPC / VQL"| V2["Velociraptor"]
+    end
+```
+
+Lo que se describe a continuación es la **versión de prueba actual**.
+
 Ahora mismo solo hay un proceso desplegado, `gestion_incidente_v2` ([gestion-incidente-v2.bpmn2](src/main/resources/gestion-incidente-v2.bpmn2)):
 
 ![Proceso gestion_incidente_v2](resources/procesodemo2.png)
@@ -213,6 +233,8 @@ Todo se configura en [application.properties](src/main/resources/application.pro
 | `velociraptor.*` | Conexión con la API de Velociraptor y certificados (ver el apartado siguiente). |
 
 ### Seguridad de la conexión con Velociraptor
+
+> Esta conexión solo es necesaria en la versión de prueba actual. En la arquitectura prevista la hará openc2consumer, no el SOAR (ver [Cómo funciona](#cómo-funciona)).
 
 La API gRPC de Velociraptor **solo acepta conexiones con TLS mutuo**: no tiene usuario y contraseña. Por eso, para desplegar el SOAR hace falta:
 
